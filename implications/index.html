@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="dark" data-palette="graphite">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gauge Implications (φ₁) · Kit Visual &amp; OBS Studio</title>
+  <link rel="stylesheet" href="../shared/gauge-tokens.css">
+  <style>
+    body {
+      background: var(--gl-bg);
+      color: var(--gl-ink);
+      min-height: 100vh;
+      padding: 0 28px 96px;
+    }
+
+    .shell {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 0 18px;
+      border-bottom: 1px solid var(--gl-hairline);
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--gl-muted);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .frame-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--gl-border);
+      margin-bottom: 44px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--gl-muted);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .frame-strip .active {
+      color: var(--gl-ink);
+      border-bottom: 2px solid var(--gl-accent);
+      padding-bottom: 3px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border: 1px solid var(--gl-border);
+      border-radius: 2px;
+      background: var(--gl-surface);
+      color: var(--gl-ink);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .btn:hover { border-color: var(--gl-accent); color: var(--gl-accent); }
+
+    .btn-primary {
+      background: var(--gl-accent);
+      color: var(--gl-accent-contrast);
+      border-color: var(--gl-accent);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover { color: var(--gl-accent-contrast); opacity: 0.92; }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr 1px 0.8fr;
+      align-items: center;
+      gap: 48px;
+      padding-bottom: 48px;
+      border-bottom: 1px solid var(--gl-border);
+    }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-divider { display: none; }
+    }
+
+    .hero-divider {
+      width: 1px;
+      height: 220px;
+      background: var(--gl-border);
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.1rem, 4vw, 3.1rem);
+      font-weight: 600;
+      line-height: 1.1;
+      margin: 12px 0 8px;
+    }
+
+    .h1-muted {
+      font-family: var(--font-serif);
+      font-size: clamp(1.4rem, 2.5vw, 2rem);
+      font-weight: 400;
+      color: var(--gl-muted);
+      margin-bottom: 20px;
+    }
+
+    .lead {
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: var(--gl-ink-soft);
+      max-width: 600px;
+      margin-bottom: 26px;
+    }
+
+    .hero-diagram {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hero-diagram canvas {
+      width: 260px;
+      height: 260px;
+      display: block;
+    }
+
+    .hero-caption {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--gl-muted);
+    }
+
+    /* Sections */
+    .section { padding-top: 48px; }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 600;
+    }
+
+    .section-sub {
+      color: var(--gl-muted);
+      font-size: 14.5px;
+      margin-top: 4px;
+    }
+
+    /* Project Preset Pills */
+    .preset-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .preset-chip {
+      border: 1px solid var(--gl-border);
+      background: var(--gl-bg);
+      color: var(--gl-ink-soft);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 7px 12px;
+      cursor: pointer;
+    }
+
+    .preset-chip:hover, .preset-chip.active {
+      border-color: var(--gl-accent);
+      color: var(--gl-accent);
+      background: var(--gl-accent-soft);
+    }
+
+    .config-card {
+      background: var(--gl-surface);
+      border: 1px solid var(--gl-border);
+      padding: 24px;
+      margin-bottom: 28px;
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gl-muted);
+    }
+
+    .field input, .field select {
+      background: var(--gl-bg);
+      color: var(--gl-ink);
+      border: 1px solid var(--gl-border);
+      border-radius: 2px;
+      padding: 9px 12px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field input:focus, .field select:focus { border-color: var(--gl-accent); }
+
+    /* Scenes 2x2 Architectural Grid (1px borders like gaugelife.me) */
+    .scenes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1px;
+      background: var(--gl-border);
+      border: 1px solid var(--gl-border);
+    }
+
+    @media (max-width: 960px) {
+      .scenes-grid { grid-template-columns: 1fr; }
+    }
+
+    .scene-card {
+      background: var(--gl-bg);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .scene-preview {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--gl-bg-deep);
+      border-bottom: 1px solid var(--gl-border);
+      overflow: hidden;
+    }
+
+    .scene-preview iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      pointer-events: none;
+    }
+
+    .scene-meta {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .scene-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .scene-name {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 600;
+    }
+
+    .scene-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border: 1px solid var(--gl-accent-border);
+      color: var(--gl-accent);
+    }
+
+    .scene-desc {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--gl-muted);
+    }
+
+    .scene-file {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--gl-ink-soft);
+      background: var(--gl-surface);
+      border: 1px solid var(--gl-hairline);
+      padding: 8px 10px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .scene-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Brand Kit Grid */
+    .kit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--gl-border);
+      border: 1px solid var(--gl-border);
+    }
+
+    @media (max-width: 860px) {
+      .kit-grid { grid-template-columns: 1fr; }
+    }
+
+    .kit-card {
+      background: var(--gl-bg);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    .swatch {
+      border: 1px solid var(--gl-border);
+      background: var(--gl-surface);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .swatch-box {
+      height: 40px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+
+    .swatch-name { font-family: var(--font-serif); font-size: 14px; font-weight: 600; }
+    .swatch-hex { font-family: var(--font-mono); font-size: 11.5px; color: var(--gl-muted); }
+
+    .type-row {
+      padding: 11px 0;
+      border-bottom: 1px solid var(--gl-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .type-row:last-child { border-bottom: none; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 11px 18px;
+      border: 1px solid var(--gl-accent);
+      background: var(--gl-surface);
+      color: var(--gl-accent);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="top-nav">
+      <div class="brand">
+        <span class="brand-title">Gauge Life</span>
+        <span class="brand-sub">φ₁ · Gauge Implications · Broadcast Kit</span>
+      </div>
+      <div class="nav-actions">
+        <a class="btn" href="../index.html">← Portal</a>
+        <a class="btn btn-primary" href="assets/youtube-kit.html">YouTube Asset Studio →</a>
+        <a class="btn" href="scenes/starting-soon.html" target="_blank">Abrir Starting Soon</a>
+      </div>
+    </nav>
+
+    <div class="frame-strip">
+      <span>MARCO: &nbsp; φ₀ Invariante &nbsp;·&nbsp; <strong class="active">φ₁ Implicaciones</strong> &nbsp;·&nbsp; φ₂ Expresiones &nbsp;·&nbsp; φ₃ Fundamentos</span>
+      <span>θ = 60° · ingeniería y sistemas</span>
+    </div>
+
+    <section class="hero">
+      <div>
+        <div class="gl-eyebrow">φ₁ · TEMÁTICA DE PROYECTOS PERSONALES</div>
+        <h1>Gauge Implications</h1>
+        <p class="h1-muted">Aprender haciendo: software, hardware y experimentos.</p>
+        <p class="lead">
+          Identidad visual fiel a <strong>gaugelife.me/implicaciones</strong>: cuaderno técnico en grafito
+          (<code>#161513</code>), acento latón (<code>#C99E67</code>), serif editorial, bordes rectos de <code>1px</code> y el
+          diagrama polar de marcos <code>φ₀</code>–<code>φ₃</code>.
+        </p>
+        <div class="nav-actions">
+          <a class="btn btn-primary" href="#escenas">Configurar escenas OBS</a>
+          <a class="btn" href="assets/youtube-kit.html">Descargar Avatar, Banner y Miniaturas</a>
+        </div>
+      </div>
+
+      <div class="hero-divider"></div>
+
+      <div class="hero-diagram">
+        <canvas id="heroGauge" width="260" height="260"></canvas>
+        <span class="hero-caption">φ₁ · θ = 60° · Mi voluntad creadora.</span>
+      </div>
+    </section>
+
+    <!-- OBS CONFIGURATOR -->
+    <section class="section" id="escenas">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">1. Escenas OBS Studio (1920 × 1080)</h2>
+          <p class="section-sub">Selecciona uno de tus proyectos de <code>gaugelife.me/implicaciones</code> o personaliza uno nuevo.</p>
+        </div>
+        <button class="btn" type="button" id="applyBtn">Actualizar vistas previas</button>
+      </div>
+
+      <div class="config-card">
+        <div class="preset-strip">
+          <span class="gl-eyebrow" style="font-size:11px;margin-right:4px;">Proyectos:</span>
+          <button class="preset-chip active" type="button" data-p="time">Time Calculator</button>
+          <button class="preset-chip" type="button" data-p="vision">2.5 Vision</button>
+          <button class="preset-chip" type="button" data-p="poop">Poop Manager</button>
+          <button class="preset-chip" type="button" data-p="cash">Cash Flow</button>
+          <button class="preset-chip" type="button" data-p="jinete">Jineteapp</button>
+          <button class="preset-chip" type="button" data-p="custom">+ Nuevo experimento</button>
+        </div>
+
+        <div class="config-grid">
+          <div class="field">
+            <label for="cfgProject">Proyecto</label>
+            <input id="cfgProject" type="text" value="Time Calculator">
+          </div>
+          <div class="field">
+            <label for="cfgMeta">Metadatos (año · dominio)</label>
+            <input id="cfgMeta" type="text" value="2025 · Relatividad · Fullstack">
+          </div>
+          <div class="field">
+            <label for="cfgStatus">Estado</label>
+            <input id="cfgStatus" type="text" value="Producción · v1.0">
+          </div>
+          <div class="field">
+            <label for="cfgTask">Foco / Tarea actual</label>
+            <input id="cfgTask" type="text" value="Arquitectura hexagonal y comparador relativista en vivo">
+          </div>
+          <div class="field">
+            <label for="cfgTags">Stack tags (comas)</label>
+            <input id="cfgTags" type="text" value="Angular,FastAPI,Arquitectura Hexagonal,Relatividad Especial">
+          </div>
+          <div class="field">
+            <label for="cfgEp">Sesión</label>
+            <input id="cfgEp" type="text" value="SESIÓN #01">
+          </div>
+          <div class="field">
+            <label for="cfgMins">Minutos Starting Soon</label>
+            <input id="cfgMins" type="number" min="0" max="60" value="5">
+          </div>
+          <div class="field">
+            <label for="cfgCam">Posición Webcam</label>
+            <select id="cfgCam">
+              <option value="br" selected>Abajo derecha (400×225)</option>
+              <option value="bl">Abajo izquierda</option>
+              <option value="tr">Arriba derecha</option>
+              <option value="off">Sin webcam</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfgMode">Paleta</label>
+            <select id="cfgMode">
+              <option value="dark" selected>Grafito (#161513 + #C99E67)</option>
+              <option value="light">Papel (#F6F3EC + #8C4F2B)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="scenes-grid">
+        <article class="scene-card">
+          <div class="scene-preview"><iframe id="frameStart" title="Starting Soon"></iframe></div>
+          <div class="scene-meta">
+            <div class="scene-top">
+              <h3 class="scene-name">Starting Soon · Apertura</h3>
+              <span class="scene-tag">1920×1080</span>
+            </div>
+            <p class="scene-desc">Doble barra de marco <code>MARCO: φ₀–φ₃</code>, ficha técnica del proyecto con stack tags, cuenta regresiva y diagrama polar animado.</p>
+            <div class="scene-file" id="urlStart"></div>
+            <div class="scene-actions">
+              <a class="btn btn-primary" id="openStart" target="_blank">Abrir escena ↗</a>
+              <button class="btn" type="button" data-copy="urlStart">Copiar query OBS</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="scene-card">
+          <div class="scene-preview"><iframe id="frameLive" title="Overlay En Vivo"></iframe></div>
+          <div class="scene-meta">
+            <div class="scene-top">
+              <h3 class="scene-name">En Vivo · Overlay transparente</h3>
+              <span class="scene-tag">Transparente</span>
+            </div>
+            <p class="scene-desc">HUD arquitectónico de 1px con barra de proyecto, tarea + stack tags, mini diagrama θ = 60° y marco transparente de webcam.</p>
+            <div class="scene-file" id="urlLive"></div>
+            <div class="scene-actions">
+              <a class="btn btn-primary" id="openLive" target="_blank">Abrir escena ↗</a>
+              <button class="btn" type="button" data-copy="urlLive">Copiar query OBS</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="scene-card">
+          <div class="scene-preview"><iframe id="frameBrb" title="Pausa BRB"></iframe></div>
+          <div class="scene-meta">
+            <div class="scene-top">
+              <h3 class="scene-name">Pausa · Breve pausa (BRB)</h3>
+              <span class="scene-tag">φ₀–φ₃</span>
+            </div>
+            <p class="scene-desc">El diagrama polar rota serenamente entre los cuatro marcos de referencia actualizando θ y la descripción en vivo.</p>
+            <div class="scene-file" id="urlBrb"></div>
+            <div class="scene-actions">
+              <a class="btn btn-primary" id="openBrb" target="_blank">Abrir escena ↗</a>
+              <button class="btn" type="button" data-copy="urlBrb">Copiar query OBS</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="scene-card">
+          <div class="scene-preview"><iframe id="frameEnd" title="Cierre"></iframe></div>
+          <div class="scene-meta">
+            <div class="scene-top">
+              <h3 class="scene-name">Cierre · Fin de la sesión</h3>
+              <span class="scene-tag">Outro</span>
+            </div>
+            <p class="scene-desc">Pantalla de cierre editorial con resumen del proyecto trabajado y enlace subrayado en latón a <code>gaugelife.me/implicaciones</code>.</p>
+            <div class="scene-file" id="urlEnd"></div>
+            <div class="scene-actions">
+              <a class="btn btn-primary" id="openEnd" target="_blank">Abrir escena ↗</a>
+              <button class="btn" type="button" data-copy="urlEnd">Copiar query OBS</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- BRAND KIT -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">2. Sistema Visual (Tokens de gaugelife.me)</h2>
+          <p class="section-sub">Paleta Grafito (oscura) y Papel (clara) heredadas directamente de tu web personal.</p>
+        </div>
+        <a class="btn btn-primary" href="assets/youtube-kit.html">Abrir YouTube Asset Studio →</a>
+      </div>
+
+      <div class="kit-grid">
+        <div class="kit-card">
+          <h3 class="scene-name">Paleta Grafito &amp; Papel</h3>
+          <div class="swatch-grid">
+            <div class="swatch"><div class="swatch-box" style="background:#161513;"></div><span class="swatch-name">Grafito (--gl-bg)</span><span class="swatch-hex">#161513</span></div>
+            <div class="swatch"><div class="swatch-box" style="background:#1f1d1a;"></div><span class="swatch-name">Superficie</span><span class="swatch-hex">#1F1D1A</span></div>
+            <div class="swatch"><div class="swatch-box" style="background:#c99e67;"></div><span class="swatch-name">Latón (Grafito)</span><span class="swatch-hex">#C99E67</span></div>
+            <div class="swatch"><div class="swatch-box" style="background:#eae4d9;"></div><span class="swatch-name">Pergamino</span><span class="swatch-hex">#EAE4D9</span></div>
+            <div class="swatch"><div class="swatch-box" style="background:#f6f3ec;"></div><span class="swatch-name">Papel (Claro)</span><span class="swatch-hex">#F6F3EC</span></div>
+            <div class="swatch"><div class="swatch-box" style="background:#8c4f2b;"></div><span class="swatch-name">Terracota (Claro)</span><span class="swatch-hex">#8C4F2B</span></div>
+          </div>
+        </div>
+
+        <div class="kit-card">
+          <h3 class="scene-name">Tipografía y Motivo</h3>
+          <div class="type-row">
+            <span class="gl-eyebrow" style="font-size:11px;">Editorial / Títulos · Iowan Old Style / Newsreader</span>
+            <span style="font-family:var(--font-serif);font-size:28px;font-weight:600;">Gauge Implications</span>
+          </div>
+          <div class="type-row">
+            <span class="gl-eyebrow" style="font-size:11px;">Subtítulo · Serif Regular Muted</span>
+            <span style="font-family:var(--font-serif);font-size:20px;color:var(--gl-muted);">Aprender haciendo: software, hardware y experimentos.</span>
+          </div>
+          <div class="type-row">
+            <span class="gl-eyebrow" style="font-size:11px;">Índice / Marcos / Stack · JetBrains Mono</span>
+            <span style="font-family:var(--font-mono);font-size:14px;color:var(--gl-accent);">φ₁ · MARCO: IMPLICACIONES · θ = 60°</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast">Copiado al portapapeles</div>
+
+  <script src="../shared/gauge-diagram.js"></script>
+  <script>
+    (function () {
+      var PRESETS = {
+        time: {
+          project: 'Time Calculator',
+          meta: '2025 · Relatividad · Fullstack',
+          status: 'Producción · v1.0',
+          task: 'Arquitectura hexagonal y comparador relativista en vivo',
+          tags: 'Angular,FastAPI,Arquitectura Hexagonal,Relatividad Especial'
+        },
+        vision: {
+          project: '2.5 Vision',
+          meta: '2024–2025 · Física Atmosférica · Visión',
+          status: 'Investigación · POC',
+          task: 'Fotometría atmosférica para estimar PM2.5 en Medellín',
+          tags: 'Python,Óptica Atmosférica,Angular 16,Docker,Terraform'
+        },
+        poop: {
+          project: 'Poop Manager',
+          meta: '2023–2024 · IoT · Fullstack',
+          status: 'Producción · v1.0',
+          task: 'Telemetría ESP32 con sensor ultrasonido y alertas web',
+          tags: 'ESP32 (C++),Sensor Ultrasonido,FastAPI,PostgreSQL,Angular 18'
+        },
+        cash: {
+          project: 'Cash Flow',
+          meta: '2023–2024 · Finanzas · OCR',
+          status: 'MVP',
+          task: 'Flujo de caja personal y lectura automática de recibos OCR',
+          tags: 'Angular 18,NgRx,FastAPI,OCR (Python),PostgreSQL'
+        },
+        jinete: {
+          project: 'Jineteapp',
+          meta: '2024 · Backend Java · Fullstack',
+          status: 'Beta',
+          task: 'Movimientos financieros con Spring Boot y arquitectura hexagonal',
+          tags: 'Java,Spring Boot,PostgreSQL,Angular,Arquitectura Hexagonal'
+        },
+        custom: {
+          project: 'Nuevo Experimento',
+          meta: '2026 · Laboratorio Personal',
+          status: 'En construcción',
+          task: 'Prototipando arquitectura y probando hipótesis en vivo',
+          tags: 'TypeScript,Python,Hardware'
+        }
+      };
+
+      GaugeLife.createGaugeDiagram(document.getElementById('heroGauge'), {
+        size: 260, mode: 'dark', activeIndex: 1, animate: true, speed: 0.85
+      });
+
+      function buildQuery(extra) {
+        var p = new URLSearchParams();
+        p.set('project', document.getElementById('cfgProject').value.trim());
+        p.set('meta', document.getElementById('cfgMeta').value.trim());
+        p.set('status', document.getElementById('cfgStatus').value.trim());
+        p.set('task', document.getElementById('cfgTask').value.trim());
+        p.set('tags', document.getElementById('cfgTags').value.trim());
+        p.set('mode', document.getElementById('cfgMode').value);
+        Object.keys(extra || {}).forEach(function (k) { p.set(k, extra[k]); });
+        return '?' + p.toString();
+      }
+
+      function refreshScenes() {
+        var ep = document.getElementById('cfgEp').value.trim();
+        var mins = document.getElementById('cfgMins').value;
+        var cam = document.getElementById('cfgCam').value;
+
+        var list = [
+          { frame: 'frameStart', box: 'urlStart', open: 'openStart', path: 'scenes/starting-soon.html', q: buildQuery({ ep: ep, mins: mins }), extra: '' },
+          { frame: 'frameLive',  box: 'urlLive',  open: 'openLive',  path: 'scenes/live-overlay.html',  q: buildQuery({ cam: cam }), extra: '&preview=1' },
+          { frame: 'frameBrb',   box: 'urlBrb',   open: 'openBrb',   path: 'scenes/intermission.html',  q: buildQuery({}), extra: '' },
+          { frame: 'frameEnd',   box: 'urlEnd',   open: 'openEnd',   path: 'scenes/ending.html',        q: buildQuery({}), extra: '' }
+        ];
+
+        list.forEach(function (s) {
+          document.getElementById(s.frame).src = s.path + s.q + s.extra;
+          document.getElementById(s.box).textContent = 'implications/' + s.path + s.q;
+          document.getElementById(s.open).href = s.path + s.q;
+        });
+      }
+
+      document.querySelectorAll('[data-p]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var p = PRESETS[btn.getAttribute('data-p')];
+          if (!p) return;
+          document.querySelectorAll('[data-p]').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          document.getElementById('cfgProject').value = p.project;
+          document.getElementById('cfgMeta').value = p.meta;
+          document.getElementById('cfgStatus').value = p.status;
+          document.getElementById('cfgTask').value = p.task;
+          document.getElementById('cfgTags').value = p.tags;
+          refreshScenes();
+        });
+      });
+
+      document.getElementById('applyBtn').addEventListener('click', refreshScenes);
+      ['cfgCam', 'cfgMode'].forEach(function (id) {
+        document.getElementById(id).addEventListener('change', refreshScenes);
+      });
+
+      document.querySelectorAll('[data-copy]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var el = document.getElementById(btn.getAttribute('data-copy'));
+          if (!el) return;
+          navigator.clipboard.writeText(el.textContent).then(function () {
+            var t = document.getElementById('toast');
+            t.classList.add('show');
+            setTimeout(function () { t.classList.remove('show'); }, 1800);
+          });
+        });
+      });
+
+      refreshScenes();
+    })();
+  </script>
+</body>
+</html>

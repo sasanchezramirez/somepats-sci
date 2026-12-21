@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <radialGradient id="brassGlow" cx="62%" cy="38%" r="52%">
+      <stop offset="0%" stop-color="#c99e67" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#161513" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="nodeGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#c99e67" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#c99e67" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Grafito Canvas -->
+  <rect width="800" height="800" fill="#161513"/>
+  <rect width="800" height="800" fill="url(#brassGlow)"/>
+
+  <!-- Orthogonal Axes -->
+  <g stroke="rgba(234,228,217,0.12)" stroke-width="2">
+    <line x1="100" y1="400" x2="700" y2="400"/>
+    <line x1="400" y1="100" x2="400" y2="700"/>
+  </g>
+
+  <!-- Concentric Polar Rings -->
+  <circle cx="400" cy="400" r="236" fill="none" stroke="rgba(234,228,217,0.24)" stroke-width="2.2" stroke-dasharray="9 9"/>
+  <circle cx="400" cy="400" r="85" fill="none" stroke="rgba(234,228,217,0.16)" stroke-width="2"/>
+
+  <!-- Swept Sector Arc (0° to 60°) -->
+  <path d="M 400 400 L 400 274 A 126 126 0 0 1 509.1 337 Z" fill="rgba(201,158,103,0.10)"/>
+  <path d="M 400 274 A 126 126 0 0 1 509.1 337" fill="none" stroke="rgba(201,158,103,0.42)" stroke-width="2.4"/>
+
+  <!-- Dashed Orthogonal Projections from φ₁ (604.4, 282) -->
+  <g stroke="rgba(201,158,103,0.42)" stroke-width="2" stroke-dasharray="7 7">
+    <line x1="604.4" y1="282" x2="400" y2="282"/>
+    <line x1="604.4" y1="282" x2="604.4" y2="400"/>
+  </g>
+  <circle cx="400" cy="282" r="4" fill="#c99e67"/>
+  <circle cx="604.4" cy="400" r="4" fill="#c99e67"/>
+
+  <!-- Brass Radial Vector to φ₁ -->
+  <line x1="400" y1="400" x2="604.4" y2="282" stroke="#c99e67" stroke-width="4.5"/>
+
+  <!-- Center Origin & "ser" -->
+  <circle cx="400" cy="400" r="7.5" fill="#eae4d9"/>
+  <text x="400" y="452" fill="#9a9285" font-family="Iowan Old Style, Newsreader, Georgia, serif" font-style="italic" font-size="38" text-anchor="middle">ser</text>
+
+  <!-- Frame Nodes -->
+  <!-- φ₀ (0° - top) -->
+  <circle cx="400" cy="164" r="10.5" fill="#161513" stroke="#d3ccc0" stroke-width="3.2"/>
+  <text x="400" y="114" fill="#9a9285" font-family="JetBrains Mono, ui-monospace, monospace" font-size="34" text-anchor="middle">φ₀</text>
+
+  <!-- φ₁ (60° - active brass) -->
+  <circle cx="604.4" cy="282" r="38" fill="url(#nodeGlow)"/>
+  <circle cx="604.4" cy="282" r="15" fill="#c99e67"/>
+  <text x="654" y="256" fill="#c99e67" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="600" font-size="36" text-anchor="middle">φ₁</text>
+
+  <!-- φ₂ (145° - bottom-right) -->
+  <circle cx="535.4" cy="593.3" r="10.5" fill="#161513" stroke="#d3ccc0" stroke-width="3.2"/>
+  <text x="568" y="646" fill="#9a9285" font-family="JetBrains Mono, ui-monospace, monospace" font-size="34" text-anchor="middle">φ₂</text>
+
+  <!-- φ₃ (225° - bottom-left) -->
+  <circle cx="233.1" cy="566.9" r="10.5" fill="#161513" stroke="#d3ccc0" stroke-width="3.2"/>
+  <text x="192" y="616" fill="#9a9285" font-family="JetBrains Mono, ui-monospace, monospace" font-size="34" text-anchor="middle">φ₃</text>
+</svg>

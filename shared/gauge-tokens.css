@@ -1,0 +1,184 @@
+/* ==========================================================================
+   Gauge Implications (φ₁) — Broadcast Visual Identity Tokens
+   Exact match to gaugelife.me/implicaciones/ (Grafito default + Papel light)
+   Warm archival notebook · sharp 1px architectural rules · brass accent
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap');
+
+:root,
+[data-mode="dark"],
+[data-palette="graphite"] {
+  --gl-bg: #161513;
+  --gl-bg-deep: #100f0d;
+  --gl-bg-header: rgba(22, 21, 19, 0.94);
+  --gl-surface: #1f1d1a;
+  --gl-surface-elevated: #26231f;
+
+  --gl-ink: #eae4d9;
+  --gl-ink-soft: #d3ccc0;
+  --gl-muted: #9a9285;
+  --gl-faint: #6c665c;
+
+  --gl-border: #33302b;
+  --gl-hairline: #25231f;
+
+  --gl-accent: #c99e67;
+  --gl-accent-soft: rgba(201, 158, 103, 0.12);
+  --gl-accent-border: rgba(201, 158, 103, 0.42);
+  --gl-accent-glow: rgba(201, 158, 103, 0.34);
+  --gl-accent-contrast: #161513;
+
+  --gl-live: #d46a55;
+  --gl-live-soft: rgba(212, 106, 85, 0.14);
+  --gl-ok: #7fa88b;
+  --gl-ok-soft: rgba(127, 168, 139, 0.13);
+
+  --gl-grain-opacity: 0.035;
+
+  --font-serif: "Iowan Old Style", "Newsreader", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+}
+
+[data-mode="light"],
+[data-palette="papel"] {
+  --gl-bg: #f6f3ec;
+  --gl-bg-deep: #ece7dc;
+  --gl-bg-header: rgba(246, 243, 236, 0.94);
+  --gl-surface: #efece3;
+  --gl-surface-elevated: #ffffff;
+
+  --gl-ink: #1b1a18;
+  --gl-ink-soft: #33312d;
+  --gl-muted: #625d55;
+  --gl-faint: #8f887d;
+
+  --gl-border: #d7d1c4;
+  --gl-hairline: #e6e1d5;
+
+  --gl-accent: #8c4f2b;
+  --gl-accent-soft: rgba(140, 79, 43, 0.09);
+  --gl-accent-border: rgba(140, 79, 43, 0.36);
+  --gl-accent-glow: rgba(140, 79, 43, 0.22);
+  --gl-accent-contrast: #f6f3ec;
+
+  --gl-live: #b54534;
+  --gl-live-soft: rgba(181, 69, 52, 0.11);
+  --gl-ok: #3a6e52;
+  --gl-ok-soft: rgba(58, 110, 82, 0.10);
+
+  --gl-grain-opacity: 0.028;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  font-family: var(--font-sans);
+  color: var(--gl-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Archival Full-Screen OBS Stage (1920x1080) */
+.gl-stage {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--gl-bg);
+  color: var(--gl-ink);
+}
+
+/* Warm subtle brass radial vignette + faint archival dot/grid texture */
+.gl-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 64% 62% at 75% 46%, rgba(201, 158, 103, 0.065), transparent 68%),
+    linear-gradient(to right, rgba(234, 228, 217, 0.022) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(234, 228, 217, 0.022) 1px, transparent 1px);
+  background-size: 100% 100%, 96px 96px, 96px 96px;
+}
+
+[data-mode="light"] .gl-stage::before,
+[data-palette="papel"] .gl-stage::before {
+  background-image:
+    radial-gradient(ellipse 64% 62% at 75% 46%, rgba(140, 79, 43, 0.05), transparent 68%),
+    linear-gradient(to right, rgba(27, 26, 24, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(27, 26, 24, 0.028) 1px, transparent 1px);
+  background-size: 100% 100%, 96px 96px, 96px 96px;
+}
+
+/* Subtle SVG fractal paper grain like gaugelife.me .surface-grain */
+.gl-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--gl-grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Sharp Architectural Frame & Tags (signature of gaugelife.me) */
+.gl-frame {
+  background: var(--gl-surface);
+  border: 1px solid var(--gl-border);
+  border-radius: 2px;
+}
+
+.gl-stack-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border: 1px solid var(--gl-border);
+  border-radius: 2px;
+  background: var(--gl-bg);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--gl-ink-soft);
+  letter-spacing: 0.01em;
+}
+
+.gl-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gl-accent);
+}
+
+.gl-pulse-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gl-accent);
+  box-shadow: 0 0 10px var(--gl-accent-glow);
+  flex-shrink: 0;
+}
+
+.gl-pulse-dot.live {
+  background: var(--gl-live);
+  box-shadow: 0 0 12px rgba(212, 106, 85, 0.45);
+  animation: gl-pulse 2.5s ease-in-out infinite;
+}
+
+@keyframes gl-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.52; transform: scale(0.86); }
+}
+
+.gl-underline-link {
+  color: var(--gl-accent);
+  text-decoration: none;
+  border-bottom: 1px solid var(--gl-accent);
+  padding-bottom: 2px;
+}

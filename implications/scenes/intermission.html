@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="dark" data-palette="graphite">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1920, initial-scale=1.0">
+  <title>Pausa · Gauge Implications (φ₁)</title>
+  <link rel="stylesheet" href="../../shared/gauge-tokens.css">
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--gl-bg);
+      overflow: hidden;
+    }
+
+    .stage {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 56px 96px 52px;
+    }
+
+    .top-bar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--gl-border);
+    }
+
+    .brand-name {
+      font-family: var(--font-serif);
+      font-size: 25px;
+      font-weight: 600;
+      color: var(--gl-ink);
+    }
+
+    .brand-meta {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--gl-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .center-wrap {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 22px;
+    }
+
+    .diagram-wrap canvas {
+      width: 390px;
+      height: 390px;
+      display: block;
+    }
+
+    .frame-telemetry {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gl-accent);
+      padding: 7px 16px;
+      border: 1px solid var(--gl-accent-border);
+      background: var(--gl-accent-soft);
+    }
+
+    .headline {
+      font-family: var(--font-serif);
+      font-size: 68px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.06;
+      color: var(--gl-ink);
+    }
+
+    .subcopy {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      color: var(--gl-muted);
+      max-width: 760px;
+      line-height: 1.45;
+    }
+
+    .context-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      padding: 14px 24px;
+      margin-top: 8px;
+      border-left: 3px solid var(--gl-accent);
+    }
+
+    .ctx-project {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--gl-ink);
+    }
+
+    .ctx-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--gl-border);
+    }
+
+    .ctx-task {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--gl-ink-soft);
+    }
+
+    .timer-out {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--gl-accent);
+      padding-left: 16px;
+      border-left: 1px solid var(--gl-border);
+      display: none;
+    }
+
+    .bottom-bar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 20px;
+      border-top: 1px solid var(--gl-border);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--gl-muted);
+    }
+
+    .bottom-bar .url {
+      color: var(--gl-ink-soft);
+    }
+  </style>
+</head>
+<body>
+  <main class="gl-stage stage" id="stage">
+    <header class="top-bar">
+      <span class="brand-name">Gauge Life</span>
+      <span class="brand-meta">φ₁ · MARCO: IMPLICACIONES · θ = 60°</span>
+    </header>
+
+    <section class="center-wrap">
+      <div class="diagram-wrap">
+        <canvas id="gaugeCanvas" width="390" height="390"></canvas>
+      </div>
+
+      <div class="frame-telemetry" id="frameTelemetry">φ₁ · θ = 60° · ingeniería y sistemas</div>
+
+      <h1 class="headline" id="headline">Breve pausa</h1>
+      <p class="subcopy" id="subcopy">Ajustando el marco de referencia. En un momento volvemos al código y al experimento.</p>
+
+      <div class="gl-frame context-strip">
+        <span class="ctx-project" id="projectName">Time Calculator</span>
+        <span class="ctx-sep"></span>
+        <span class="ctx-task" id="taskText">Software, hardware y experimentos</span>
+        <span class="timer-out" id="timerOut">03:00</span>
+      </div>
+    </section>
+
+    <footer class="bottom-bar">
+      <span>Documentación técnica y crónicas → <span class="url">gaugelife.me/implicaciones</span></span>
+      <span>φ₀ · φ₁ · φ₂ · φ₃</span>
+    </footer>
+  </main>
+
+  <script src="../../shared/params.js"></script>
+  <script src="../../shared/gauge-diagram.js"></script>
+  <script>
+    (function () {
+      var params = ViendoOps.getParams();
+      var mode = ViendoOps.applyMode(params);
+      ViendoOps.fitStage(document.getElementById('stage'));
+
+      document.getElementById('headline').textContent = params.get('title', 'Breve pausa');
+      document.getElementById('subcopy').textContent = params.get('subtitle', 'Ajustando el marco de referencia. En un momento volvemos al código y al experimento.');
+      document.getElementById('projectName').textContent = params.get('project', 'Time Calculator');
+      document.getElementById('taskText').textContent = params.get('task', 'Software, hardware y experimentos');
+
+      var telemetry = document.getElementById('frameTelemetry');
+      GaugeLife.createGaugeDiagram(document.getElementById('gaugeCanvas'), {
+        size: 390,
+        mode: mode,
+        activeIndex: 1,
+        cycleFrames: true,
+        cycleInterval: 5500,
+        animate: true,
+        speed: 0.85,
+        onFrameChange: function (idx, frame) {
+          telemetry.textContent = frame.symbol + ' · θ = ' + frame.deg + '° · ' + frame.desc;
+        }
+      });
+
+      var mins = params.getNumber('mins', 0);
+      if (mins > 0) {
+        var out = document.getElementById('timerOut');
+        out.style.display = 'inline-block';
+        var remaining = Math.round(mins * 60);
+        function tick() {
+          if (remaining <= 0) {
+            out.textContent = 'Volviendo...';
+            out.style.color = 'var(--gl-ok)';
+            return;
+          }
+          var m = Math.floor(remaining / 60);
+          var s = remaining % 60;
+          out.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        }
+        tick();
+        var id = setInterval(function () {
+          remaining -= 1;
+          tick();
+          if (remaining <= 0) clearInterval(id);
+        }, 1000);
+      }
+    })();
+  </script>
+</body>
+</html>

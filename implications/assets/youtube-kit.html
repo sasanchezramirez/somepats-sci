@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="dark" data-palette="graphite">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube Asset Studio · Gauge Implications (φ₁)</title>
+  <link rel="stylesheet" href="../../shared/gauge-tokens.css">
+  <style>
+    body {
+      background: var(--gl-bg);
+      color: var(--gl-ink);
+      min-height: 100vh;
+      padding: 36px 28px 80px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+    }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--gl-border);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--gl-muted);
+      text-decoration: none;
+      margin-bottom: 10px;
+    }
+
+    .back-link:hover { color: var(--gl-accent); }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: 38px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .lead {
+      color: var(--gl-muted);
+      font-size: 15.5px;
+      margin-top: 6px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--gl-border);
+      background: var(--gl-surface);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--gl-muted);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 9px 15px;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--gl-ink);
+      color: var(--gl-bg);
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--gl-surface);
+      border: 1px solid var(--gl-border);
+      border-radius: 2px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .card-spec {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--gl-accent);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 25px;
+      font-weight: 600;
+    }
+
+    .card-desc {
+      color: var(--gl-muted);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border: 1px solid var(--gl-border);
+      border-radius: 2px;
+      background: var(--gl-bg);
+      color: var(--gl-ink);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .btn:hover { border-color: var(--gl-accent); color: var(--gl-accent); }
+
+    .btn-primary {
+      background: var(--gl-accent);
+      color: var(--gl-accent-contrast);
+      border-color: var(--gl-accent);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      color: var(--gl-accent-contrast);
+      opacity: 0.92;
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .preset-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--gl-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-right: 4px;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--gl-border);
+      background: var(--gl-bg);
+      color: var(--gl-ink-soft);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 6px 11px;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover, .preset-btn.active {
+      border-color: var(--gl-accent);
+      color: var(--gl-accent);
+      background: var(--gl-accent-soft);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gl-muted);
+    }
+
+    .field input {
+      background: var(--gl-bg);
+      color: var(--gl-ink);
+      border: 1px solid var(--gl-border);
+      border-radius: 2px;
+      padding: 9px 12px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field input:focus { border-color: var(--gl-accent); }
+
+    .preview-frame {
+      background: var(--gl-bg-deep);
+      border: 1px solid var(--gl-border);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-frame canvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
+    }
+
+    .avatar-row {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    @media (max-width: 780px) {
+      .avatar-row { grid-template-columns: 1fr; }
+    }
+
+    .avatar-circle-mask {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 1px solid var(--gl-border);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+      flex-shrink: 0;
+    }
+
+    .avatar-circle-mask img { width: 100%; height: 100%; display: block; }
+
+    .checkbox-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--gl-ink-soft);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="page-header">
+      <div>
+        <a class="back-link" href="../index.html">← Volver al Hub de Gauge Implications</a>
+        <h1>YouTube Asset Studio · φ₁ Implications</h1>
+        <p class="lead">Exporta en PNG exacto miniaturas de proyectos personales, banner con zona segura y avatar del marco φ₁.</p>
+      </div>
+      <div class="mode-switch">
+        <button class="mode-btn active" id="btnGrafito" type="button">Grafito (#161513)</button>
+        <button class="mode-btn" id="btnPapel" type="button">Papel (#F6F3EC)</button>
+      </div>
+    </header>
+
+    <!-- 1. THUMBNAIL (1280x720) -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-spec">YouTube Miniatura · 1280 × 720 px</div>
+          <h2 class="card-title">Generador de Miniaturas de Proyectos</h2>
+          <p class="card-desc">Estética de cuaderno técnico con título en serif, stack en mono y diagrama polar φ₁.</p>
+        </div>
+        <button class="btn btn-primary" type="button" id="dlThumb">Descargar PNG (1280×720)</button>
+      </div>
+
+      <div class="preset-bar">
+        <span class="preset-label">Presets:</span>
+        <button class="preset-btn active" type="button" data-preset="time">Time Calculator</button>
+        <button class="preset-btn" type="button" data-preset="vision">2.5 Vision</button>
+        <button class="preset-btn" type="button" data-preset="poop">Poop Manager</button>
+        <button class="preset-btn" type="button" data-preset="cash">Cash Flow</button>
+        <button class="preset-btn" type="button" data-preset="jinete">Jineteapp</button>
+      </div>
+
+      <div class="controls-grid">
+        <div class="field">
+          <label for="thEyebrow">Cabecera superior</label>
+          <input id="thEyebrow" type="text" value="φ₁ · IMPLICACIONES · EN VIVO">
+        </div>
+        <div class="field">
+          <label for="thStatus">Estado / Año</label>
+          <input id="thStatus" type="text" value="2025 · Producción v1.0">
+        </div>
+        <div class="field">
+          <label for="thLine1">Título (Línea 1)</label>
+          <input id="thLine1" type="text" value="Time Calculator">
+        </div>
+        <div class="field">
+          <label for="thLine2">Subtítulo / Acción (Línea 2)</label>
+          <input id="thLine2" type="text" value="Relatividad y arquitectura">
+        </div>
+        <div class="field" style="grid-column: span 2;">
+          <label for="thTags">Stack tags (separados por coma, máx. 4)</label>
+          <input id="thTags" type="text" value="Angular, FastAPI, Arquitectura Hexagonal, Lorentz">
+        </div>
+      </div>
+
+      <div class="preview-frame">
+        <canvas id="thumbCanvas" width="1280" height="720"></canvas>
+      </div>
+    </section>
+
+    <!-- 2. CHANNEL BANNER (2560x1440) -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-spec">YouTube Banner · 2560 × 1440 px</div>
+          <h2 class="card-title">Portada del Canal · Gauge Implications</h2>
+          <p class="card-desc">Alineada dentro de la zona segura de 1546 × 423 px para móvil, escritorio y TV.</p>
+        </div>
+        <div class="btn-row">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="toggleSafeZone">
+            Mostrar guías de zona segura
+          </label>
+          <button class="btn btn-primary" type="button" id="dlBanner">Descargar PNG (2560×1440)</button>
+        </div>
+      </div>
+
+      <div class="preview-frame">
+        <canvas id="bannerCanvas" width="2560" height="1440"></canvas>
+      </div>
+    </section>
+
+    <!-- 3. CHANNEL AVATAR (800x800) -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-spec">YouTube Avatar · 800 × 800 px</div>
+          <h2 class="card-title">Símbolo del Canal · Diagrama Polar φ₁</h2>
+          <p class="card-desc">El marco de referencia polar apuntando a φ₁ (θ = 60°) con proyecciones ortogonales y <em>ser</em> al centro.</p>
+        </div>
+        <button class="btn btn-primary" type="button" id="dlAvatar">Descargar PNG (800×800)</button>
+      </div>
+
+      <div class="avatar-row">
+        <div class="preview-frame">
+          <canvas id="avatarCanvas" width="800" height="800" style="max-width: 250px;"></canvas>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:18px;">
+          <p class="card-desc" style="font-size:15px;line-height:1.6;">
+            Vista previa con recorte circular real de YouTube. El vector en latón hacia <strong>φ₁</strong> mantiene identidad inmediata incluso en comentarios a 36×36 px.
+          </p>
+          <div style="display:flex;align-items:center;gap:20px;">
+            <div class="avatar-circle-mask"><img id="avLg" alt="Avatar grande"></div>
+            <div class="avatar-circle-mask" style="width:56px;height:56px;"><img id="avSm" alt="Avatar pequeño"></div>
+            <div class="avatar-circle-mask" style="width:36px;height:36px;"><img id="avXs" alt="Avatar mini"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="../../shared/gauge-diagram.js"></script>
+  <script>
+    (function () {
+      var mode = 'dark';
+
+      var PRESETS = {
+        time: {
+          eyebrow: 'φ₁ · IMPLICACIONES · EN VIVO',
+          status: '2025 · Producción v1.0',
+          line1: 'Time Calculator',
+          line2: 'Relatividad y arquitectura',
+          tags: 'Angular, FastAPI, Arquitectura Hexagonal, Lorentz'
+        },
+        vision: {
+          eyebrow: 'φ₁ · IMPLICACIONES · POC',
+          status: '2024–2025 · Investigación',
+          line1: '2.5 Vision',
+          line2: 'Óptica atmosférica y PM2.5',
+          tags: 'Python, Óptica Atmosférica, Angular 16, Docker'
+        },
+        poop: {
+          eyebrow: 'φ₁ · IMPLICACIONES · IOT',
+          status: '2023–2024 · Producción v1.0',
+          line1: 'Poop Manager',
+          line2: 'Hardware ESP32 y métricas',
+          tags: 'ESP32 (C++), Ultrasonido, FastAPI, PostgreSQL'
+        },
+        cash: {
+          eyebrow: 'φ₁ · IMPLICACIONES · OCR',
+          status: '2023–2024 · MVP',
+          line1: 'Cash Flow',
+          line2: 'Finanzas con lectura OCR',
+          tags: 'Angular 18, NgRx, FastAPI, OCR (Python)'
+        },
+        jinete: {
+          eyebrow: 'φ₁ · IMPLICACIONES · BACKEND',
+          status: '2024 · Beta',
+          line1: 'Jineteapp',
+          line2: 'Java y rigor hexagonal',
+          tags: 'Java, Spring Boot, PostgreSQL, Angular'
+        }
+      };
+
+      function getPalette(m) {
+        if (m === 'light') {
+          return {
+            bg: '#f6f3ec',
+            surface: '#efece3',
+            ink: '#1b1a18',
+            soft: '#33312d',
+            muted: '#625d55',
+            border: '#d7d1c4',
+            hairline: '#e6e1d5',
+            accent: '#8c4f2b',
+            accentSoft: 'rgba(140, 79, 43, 0.10)',
+            live: '#b54534',
+            grid: 'rgba(27, 26, 24, 0.032)'
+          };
+        }
+        return {
+          bg: '#161513',
+          surface: '#1f1d1a',
+          ink: '#eae4d9',
+          soft: '#d3ccc0',
+          muted: '#9a9285',
+          border: '#33302b',
+          hairline: '#25231f',
+          accent: '#c99e67',
+          accentSoft: 'rgba(201, 158, 103, 0.12)',
+          live: '#d46a55',
+          grid: 'rgba(234, 228, 217, 0.025)'
+        };
+      }
+
+      function drawArchivalBackdrop(ctx, w, h, pal, glowX, glowY, gridStep) {
+        ctx.fillStyle = pal.bg;
+        ctx.fillRect(0, 0, w, h);
+
+        var g = ctx.createRadialGradient(w * glowX, h * glowY, 10, w * glowX, h * glowY, w * 0.44);
+        g.addColorStop(0, mode === 'dark' ? 'rgba(201, 158, 103, 0.10)' : 'rgba(140, 79, 43, 0.06)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = pal.grid;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (var x = gridStep; x < w; x += gridStep) {
+          ctx.moveTo(x + 0.5, 0);
+          ctx.lineTo(x + 0.5, h);
+        }
+        for (var y = gridStep; y < h; y += gridStep) {
+          ctx.moveTo(0, y + 0.5);
+          ctx.lineTo(w, y + 0.5);
+        }
+        ctx.stroke();
+      }
+
+      function renderGaugeOffscreen(size, opts) {
+        var off = document.createElement('canvas');
+        off.width = size;
+        off.height = size;
+        var saved = window.devicePixelRatio;
+        try { Object.defineProperty(window, 'devicePixelRatio', { value: 1, configurable: true }); } catch (e) {}
+        GaugeLife.createGaugeDiagram(off, Object.assign({
+          size: size,
+          mode: mode,
+          activeIndex: 1,
+          animate: false
+        }, opts || {}));
+        try { Object.defineProperty(window, 'devicePixelRatio', { value: saved, configurable: true }); } catch (e) {}
+        return off;
+      }
+
+      function renderThumbnail() {
+        var canvas = document.getElementById('thumbCanvas');
+        var ctx = canvas.getContext('2d');
+        var w = 1280, h = 720;
+        var pal = getPalette(mode);
+
+        var eyebrow = document.getElementById('thEyebrow').value || 'φ₁ · IMPLICACIONES · EN VIVO';
+        var status = document.getElementById('thStatus').value || '2025 · Producción v1.0';
+        var line1 = document.getElementById('thLine1').value || 'Time Calculator';
+        var line2 = document.getElementById('thLine2').value || 'Relatividad y arquitectura';
+        var tags = (document.getElementById('thTags').value || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 4);
+
+        drawArchivalBackdrop(ctx, w, h, pal, 0.78, 0.46, 64);
+
+        // Crisp architectural outer frame (24px inset)
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(26, 26, w - 52, h - 52);
+
+        // Left brass architectural bar
+        ctx.fillStyle = pal.accent;
+        ctx.fillRect(26, 26, 5, h - 52);
+
+        // Vertical hairline separating editorial text & gauge diagram
+        ctx.strokeStyle = pal.hairline;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(760, 84);
+        ctx.lineTo(760, h - 84);
+        ctx.stroke();
+
+        // Right Gauge Polar Diagram (shifted slightly up to keep bottom-right duration area clean)
+        var diagSize = 460;
+        var diagImg = renderGaugeOffscreen(diagSize);
+        ctx.drawImage(diagImg, 788, 108, diagSize, diagSize);
+
+        // Top eyebrow row
+        ctx.fillStyle = pal.live;
+        ctx.beginPath();
+        ctx.arc(82, 92, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.font = '600 19px "JetBrains Mono", monospace';
+        ctx.fillStyle = pal.accent;
+        ctx.fillText(eyebrow, 102, 93);
+
+        ctx.font = '400 18px "JetBrains Mono", monospace';
+        ctx.fillStyle = pal.muted;
+        ctx.fillText(status, 76, 146);
+
+        // Two-tone Serif Headline (signature gaugelife.me style)
+        ctx.font = '600 78px "Iowan Old Style", "Newsreader", Georgia, serif';
+        ctx.fillStyle = pal.ink;
+        ctx.fillText(line1, 74, 250);
+
+        ctx.font = '400 50px "Iowan Old Style", "Newsreader", Georgia, serif';
+        ctx.fillStyle = pal.muted;
+        ctx.fillText(line2, 74, 336);
+
+        // Sharp 1px Stack Chips
+        var tx = 76;
+        var ty = 434;
+        ctx.font = '500 18px "JetBrains Mono", monospace';
+        tags.forEach(function (t) {
+          var tw = ctx.measureText(t).width + 28;
+          if (tx + tw > 725) {
+            tx = 76;
+            ty += 52;
+          }
+          ctx.fillStyle = pal.surface;
+          ctx.fillRect(tx, ty, tw, 38);
+          ctx.strokeStyle = pal.border;
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(tx, ty, tw, 38);
+          ctx.fillStyle = pal.soft;
+          ctx.fillText(t, tx + 14, ty + 20);
+          tx += tw + 12;
+        });
+
+        // Bottom hairline + brand mark
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(76, 594);
+        ctx.lineTo(718, 594);
+        ctx.stroke();
+
+        ctx.font = '600 24px "Iowan Old Style", "Newsreader", Georgia, serif';
+        ctx.fillStyle = pal.ink;
+        ctx.fillText('Gauge Life', 76, 636);
+
+        ctx.font = '400 18px "JetBrains Mono", monospace';
+        ctx.fillStyle = pal.muted;
+        ctx.fillText('gaugelife.me/implicaciones   ·   θ = 60°', 220, 637);
+      }
+
+      function renderBanner() {
+        var canvas = document.getElementById('bannerCanvas');
+        var ctx = canvas.getContext('2d');
+        var w = 2560, h = 1440;
+        var pal = getPalette(mode);
+        var showGuides = document.getElementById('toggleSafeZone').checked;
+
+        drawArchivalBackdrop(ctx, w, h, pal, 0.68, 0.5, 96);
+
+        // Horizontal desktop band hairlines
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 508);
+        ctx.lineTo(w, 508);
+        ctx.moveTo(0, 931);
+        ctx.lineTo(w, 931);
+        ctx.stroke();
+
+        // Subtle TV wing ghost markers
+        ctx.save();
+        ctx.font = '400 72px "JetBrains Mono", monospace';
+        ctx.fillStyle = mode === 'dark' ? 'rgba(234,228,217,0.032)' : 'rgba(27,26,24,0.04)';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('φ₀', 250, 720);
+        ctx.fillText('θ=60°', 2310, 720);
+        ctx.restore();
+
+        // Vertical architectural divider inside safe zone
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(1570, 558);
+        ctx.lineTo(1570, 882);
+        ctx.stroke();
+
+        // Right Gauge Diagram inside safe zone (x: 1620..2010, y: 525..915)
+        var diagSize = 390;
+        var diagImg = renderGaugeOffscreen(diagSize);
+        ctx.drawImage(diagImg, 1618, 525, diagSize, diagSize);
+
+        // Left Editorial Block inside safe zone (x: 556..1530)
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.font = '600 22px "JetBrains Mono", monospace';
+        ctx.fillStyle = pal.accent;
+        ctx.fillText('φ₁ · MARCO: IMPLICACIONES · θ = 60°', 558, 600);
+
+        ctx.font = '600 88px "Iowan Old Style", "Newsreader", Georgia, serif';
+        ctx.fillStyle = pal.ink;
+        ctx.fillText('Gauge Implications', 556, 694);
+
+        ctx.font = '400 32px "Iowan Old Style", "Newsreader", Georgia, serif';
+        ctx.fillStyle = pal.muted;
+        ctx.fillText('Aprender haciendo: software, hardware y experimentos.', 558, 774);
+
+        ctx.font = '400 21px "JetBrains Mono", monospace';
+        ctx.fillStyle = pal.soft;
+        ctx.fillText('gaugelife.me/implicaciones   ·   Santiago Sánchez Ramírez', 558, 848);
+
+        if (showGuides) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(127, 168, 139, 0.7)';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([14, 10]);
+          ctx.strokeRect(2, 508, 2556, 423);
+          ctx.strokeStyle = 'rgba(201, 158, 103, 0.95)';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(507, 508, 1546, 423);
+          ctx.setLineDash([]);
+          ctx.font = '600 24px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#c99e67';
+          ctx.fillText('ZONA SEGURA (1546 × 423 · MÓVIL + DESKTOP + TV)', 524, 482);
+          ctx.restore();
+        }
+      }
+
+      function renderAvatar() {
+        var canvas = document.getElementById('avatarCanvas');
+        var ctx = canvas.getContext('2d');
+        var s = 800;
+        var pal = getPalette(mode);
+
+        ctx.fillStyle = pal.bg;
+        ctx.fillRect(0, 0, s, s);
+
+        var g = ctx.createRadialGradient(480, 320, 20, 400, 400, 400);
+        g.addColorStop(0, mode === 'dark' ? 'rgba(201, 158, 103, 0.14)' : 'rgba(140, 79, 43, 0.08)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, s, s);
+
+        var diagSize = 720;
+        var diagImg = renderGaugeOffscreen(diagSize);
+        ctx.drawImage(diagImg, (s - diagSize) / 2, (s - diagSize) / 2, diagSize, diagSize);
+
+        var url = canvas.toDataURL('image/png');
+        document.getElementById('avLg').src = url;
+        document.getElementById('avSm').src = url;
+        document.getElementById('avXs').src = url;
+      }
+
+      function renderAll() {
+        renderThumbnail();
+        renderBanner();
+        renderAvatar();
+      }
+
+      function download(id, name) {
+        var a = document.createElement('a');
+        a.download = name;
+        a.href = document.getElementById(id).toDataURL('image/png');
+        a.click();
+      }
+
+      document.querySelectorAll('[data-preset]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var p = PRESETS[btn.getAttribute('data-preset')];
+          if (!p) return;
+          document.querySelectorAll('[data-preset]').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          document.getElementById('thEyebrow').value = p.eyebrow;
+          document.getElementById('thStatus').value = p.status;
+          document.getElementById('thLine1').value = p.line1;
+          document.getElementById('thLine2').value = p.line2;
+          document.getElementById('thTags').value = p.tags;
+          renderThumbnail();
+        });
+      });
+
+      ['thEyebrow', 'thStatus', 'thLine1', 'thLine2', 'thTags'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', renderThumbnail);
+      });
+
+      document.getElementById('toggleSafeZone').addEventListener('change', renderBanner);
+
+      document.getElementById('btnGrafito').addEventListener('click', function () {
+        mode = 'dark';
+        document.documentElement.setAttribute('data-mode', 'dark');
+        document.documentElement.setAttribute('data-palette', 'graphite');
+        this.classList.add('active');
+        document.getElementById('btnPapel').classList.remove('active');
+        renderAll();
+      });
+
+      document.getElementById('btnPapel').addEventListener('click', function () {
+        mode = 'light';
+        document.documentElement.setAttribute('data-mode', 'light');
+        document.documentElement.setAttribute('data-palette', 'papel');
+        this.classList.add('active');
+        document.getElementById('btnGrafito').classList.remove('active');
+        renderAll();
+      });
+
+      document.getElementById('dlThumb').addEventListener('click', function () {
+        download('thumbCanvas', 'gauge-implications-thumbnail-1280x720.png');
+      });
+
+      document.getElementById('dlBanner').addEventListener('click', function () {
+        var cb = document.getElementById('toggleSafeZone');
+        var prev = cb.checked;
+        if (prev) { cb.checked = false; renderBanner(); }
+        download('bannerCanvas', 'gauge-implications-banner-2560x1440.png');
+        if (prev) { cb.checked = true; renderBanner(); }
+      });
+
+      document.getElementById('dlAvatar').addEventListener('click', function () {
+        download('avatarCanvas', 'gauge-implications-avatar-800x800.png');
+      });
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(renderAll);
+      } else {
+        window.addEventListener('load', renderAll);
+      }
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

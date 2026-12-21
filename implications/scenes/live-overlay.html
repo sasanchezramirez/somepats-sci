@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="dark" data-palette="graphite">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1920, initial-scale=1.0">
+  <title>En Vivo Overlay · Gauge Implications (φ₁)</title>
+  <link rel="stylesheet" href="../../shared/gauge-tokens.css">
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent !important;
+      overflow: hidden;
+    }
+
+    body.preview-mode {
+      background:
+        radial-gradient(circle at 75% 30%, rgba(201, 158, 103, 0.07), transparent 45%),
+        linear-gradient(135deg, #1b1916 0%, #11100e 100%) !important;
+    }
+
+    .overlay-stage {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      background: transparent;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* Sharp Archival HUD Panel */
+    .hud-box {
+      background: rgba(22, 21, 19, 0.90);
+      border: 1px solid var(--gl-border);
+      border-radius: 2px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+    }
+
+    [data-mode="light"] .hud-box,
+    [data-palette="papel"] .hud-box {
+      background: rgba(246, 243, 236, 0.92);
+      box-shadow: 0 10px 28px rgba(27, 26, 24, 0.12);
+    }
+
+    /* Top-Left Status & Active Project Strip */
+    .top-left-hud {
+      position: absolute;
+      top: 24px;
+      left: 28px;
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .live-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 18px;
+      border-left: 3px solid var(--gl-accent);
+    }
+
+    .live-flag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--gl-live);
+    }
+
+    .v-rule {
+      width: 1px;
+      height: 16px;
+      background: var(--gl-border);
+    }
+
+    .frame-tag {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--gl-accent);
+      letter-spacing: 0.04em;
+    }
+
+    .project-name {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--gl-ink);
+    }
+
+    .status-strip {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--gl-muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* Top-Right Gauge Watermark */
+    .top-right-hud {
+      position: absolute;
+      top: 24px;
+      right: 28px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 7px 16px 7px 10px;
+    }
+
+    .top-right-hud canvas {
+      width: 30px;
+      height: 30px;
+      display: block;
+    }
+
+    .top-right-text {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--gl-ink-soft);
+      letter-spacing: 0.02em;
+    }
+
+    .top-right-text span {
+      color: var(--gl-accent);
+    }
+
+    /* Bottom-Left Focus & Stack Bar */
+    .bottom-left-hud {
+      position: absolute;
+      bottom: 24px;
+      left: 28px;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 11px 18px;
+      max-width: 960px;
+    }
+
+    .now-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gl-accent);
+      flex-shrink: 0;
+    }
+
+    .now-task {
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      color: var(--gl-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-tags {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mini-tag {
+      padding: 3px 8px;
+      border: 1px solid var(--gl-border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--gl-muted);
+    }
+
+    /* Architectural 16:9 Webcam Frame (100% transparent interior) */
+    .cam-frame {
+      position: absolute;
+      width: 400px;
+      height: 225px;
+      border: 1.5px solid var(--gl-border);
+      border-radius: 2px;
+      background: transparent;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52);
+    }
+
+    /* Brass architectural corner accent on top-left of webcam */
+    .cam-frame::before {
+      content: "";
+      position: absolute;
+      top: -1.5px;
+      left: -1.5px;
+      width: 44px;
+      height: 2.5px;
+      background: var(--gl-accent);
+    }
+
+    .cam-frame::after {
+      content: "";
+      position: absolute;
+      top: -1.5px;
+      left: -1.5px;
+      width: 2.5px;
+      height: 28px;
+      background: var(--gl-accent);
+    }
+
+    .cam-frame.pos-br { bottom: 24px; right: 28px; }
+    .cam-frame.pos-bl { bottom: 86px; left: 28px; }
+    .cam-frame.pos-tr { top: 82px; right: 28px; }
+    .cam-frame.hidden { display: none; }
+
+    .cam-nameplate {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 11px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--gl-ink);
+    }
+
+    .cam-nameplate .phi {
+      color: var(--gl-accent);
+    }
+
+    .preview-hint {
+      display: none;
+      position: absolute;
+      inset: 92px 110px 104px;
+      border: 1px dashed rgba(234, 228, 217, 0.10);
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      color: rgba(234, 228, 217, 0.24);
+      letter-spacing: 0.08em;
+    }
+    body.preview-mode .preview-hint { display: flex; }
+
+    .cam-preview-label {
+      display: none;
+      width: 100%;
+      height: 100%;
+      background: rgba(234, 228, 217, 0.025);
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: rgba(234, 228, 217, 0.35);
+      text-transform: uppercase;
+    }
+    body.preview-mode .cam-preview-label { display: flex; }
+  </style>
+</head>
+<body>
+  <main class="overlay-stage" id="stage">
+    <div class="preview-hint">ÁREA TRANSPARENTE · TU IDE / TERMINAL / HARDWARE / NAVEGADOR EN OBS</div>
+
+    <!-- Top-Left Live & Project Strip -->
+    <div class="top-left-hud" id="topLeftHud">
+      <div class="hud-box live-strip">
+        <span class="live-flag">
+          <span class="gl-pulse-dot live" style="width:7px;height:7px;"></span>
+          EN VIVO
+        </span>
+        <span class="v-rule"></span>
+        <span class="frame-tag">φ₁</span>
+        <span class="project-name" id="projectName">Time Calculator</span>
+      </div>
+      <div class="hud-box status-strip" id="statusStrip">Producción · v1.0</div>
+    </div>
+
+    <!-- Top-Right Gauge Mini-Diagram & URL -->
+    <div class="hud-box top-right-hud" id="topRightHud">
+      <canvas id="miniGauge" width="30" height="30"></canvas>
+      <span class="top-right-text"><span>θ = 60°</span> · gaugelife.me/implicaciones</span>
+    </div>
+
+    <!-- Bottom-Left Current Task & Stack -->
+    <div class="hud-box bottom-left-hud" id="bottomLeftHud">
+      <span class="now-kicker">Construyendo</span>
+      <span class="v-rule"></span>
+      <span class="now-task" id="taskText">Arquitectura hexagonal y pruebas en vivo</span>
+      <div class="mini-tags" id="miniTags"></div>
+    </div>
+
+    <!-- Optional Webcam Cutout Frame -->
+    <div class="cam-frame pos-br" id="camFrame">
+      <div class="cam-preview-label">Webcam 16:9 (400×225)</div>
+      <div class="hud-box cam-nameplate" id="camNameplate">
+        <span class="phi">φ₁</span>
+        <span id="camName">Santiago · Gauge Implications</span>
+      </div>
+    </div>
+  </main>
+
+  <script src="../../shared/params.js"></script>
+  <script src="../../shared/gauge-diagram.js"></script>
+  <script>
+    (function () {
+      var params = ViendoOps.getParams();
+      var mode = ViendoOps.applyMode(params);
+      ViendoOps.fitStage(document.getElementById('stage'));
+
+      if (params.getBool('preview', false)) {
+        document.body.classList.add('preview-mode');
+      }
+
+      document.getElementById('projectName').textContent = params.get('project', 'Time Calculator');
+      var status = params.get('status', 'Producción · v1.0');
+      if (status === 'off') {
+        document.getElementById('statusStrip').style.display = 'none';
+      } else {
+        document.getElementById('statusStrip').textContent = status;
+      }
+
+      document.getElementById('taskText').textContent = params.get('task', 'Arquitectura hexagonal y pruebas en vivo');
+      document.getElementById('camName').textContent = params.get('name', 'Santiago · Gauge Implications');
+
+      var tagsStr = params.get('tags', 'Angular,FastAPI');
+      var miniTags = document.getElementById('miniTags');
+      if (tagsStr !== 'off') {
+        tagsStr.split(',').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 3).forEach(function (t) {
+          var el = document.createElement('span');
+          el.className = 'mini-tag';
+          el.textContent = t;
+          miniTags.appendChild(el);
+        });
+      }
+
+      if (params.get('top', 'on') === 'off') document.getElementById('topLeftHud').style.display = 'none';
+      if (params.get('brand', 'on') === 'off') document.getElementById('topRightHud').style.display = 'none';
+      if (params.get('bar', 'on') === 'off') document.getElementById('bottomLeftHud').style.display = 'none';
+      if (params.get('name', 'Santiago · Gauge Implications') === 'off') {
+        document.getElementById('camNameplate').style.display = 'none';
+      }
+
+      var camPos = params.get('cam', 'br');
+      var camEl = document.getElementById('camFrame');
+      camEl.className = 'cam-frame';
+      if (camPos === 'off' || camPos === 'none') {
+        camEl.classList.add('hidden');
+      } else if (camPos === 'bl') {
+        camEl.classList.add('pos-bl');
+      } else if (camPos === 'tr') {
+        camEl.classList.add('pos-tr');
+      } else {
+        camEl.classList.add('pos-br');
+      }
+
+      GaugeLife.createGaugeDiagram(document.getElementById('miniGauge'), {
+        size: 30,
+        mode: mode,
+        activeIndex: 1,
+        showLabels: false,
+        showSer: false,
+        showTicks: false,
+        showProjections: true,
+        showAngleArc: false,
+        animate: true,
+        speed: 0.7
+      });
+    })();
+  </script>
+</body>
+</html>

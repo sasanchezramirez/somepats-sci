@@ -29,9 +29,10 @@
   }
 
   function applyMode(params) {
-    var mode = params.get('mode', 'dark');
-    if (mode !== 'light' && mode !== 'dark') mode = 'dark';
+    var raw = (params.get('mode', 'dark') || 'dark').toLowerCase();
+    var mode = (raw === 'light' || raw === 'papel') ? 'light' : 'dark';
     document.documentElement.setAttribute('data-mode', mode);
+    document.documentElement.setAttribute('data-palette', mode === 'light' ? 'papel' : 'graphite');
     return mode;
   }
 

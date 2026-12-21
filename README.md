@@ -1,72 +1,69 @@
-# Viendo Operadores · Kit Visual & Escenas OBS
+# Gauge Life · Broadcast Studio Kit (`somepats-sci`)
 
-Identidad visual para el canal de YouTube y los streams en vivo de construcción de **«Viendo Operadores»** (`labs.gaugelife.me/viendo-operadores`).
-
-Diseñado con el lenguaje editorial-científico exacto del libro: **modo oscuro carbón** (`#121315`), **acento rosa-carmesí** (`#ec6b82`), **verde auxiliar** (`#6ac2a3`), superficies *liquid-glass*, tipografía `Plus Jakarta Sans` + `Inter` + `JetBrains Mono` + `Newsreader`, y el **lente óptico hiperbólico** animado en Canvas 2D.
+Repositorio multi-temático de identidad visual, escenas animadas para **OBS Studio (`1920 × 1080`)** y generadores de assets para **YouTube** (avatar, banner y miniaturas) para los distintos proyectos del ecosistema **Gauge Life**.
 
 ---
 
-## Estructura del proyecto
+## Estructura por temáticas
 
-- **`index.html`** — Hub interactivo del Brand Kit y configurador de escenas OBS en vivo.
-- **`assets/youtube-kit.html`** — Generador con descarga directa en PNG para:
-  - **Miniaturas YouTube** (`1280 × 720 px`) personalizables por capítulo y símbolo (`0/1`, `ℝ`, `D`, `∇`, `Ĥ`, `|ψ⟩`).
-  - **Banner del canal** (`2560 × 1440 px`) con guías opcionales de zona segura (`1546 × 423 px`).
-  - **Avatar / foto de perfil** (`800 × 800 px`) con vista previa de recorte circular.
-- **`scenes/`** — 4 escenas `1920 × 1080` listas para OBS Studio (sin servidor obligatorio, compatibles con `file://`):
-  - `scenes/starting-soon.html` — Apertura con cuenta regresiva y lente hiperbólico animado.
-  - `scenes/live-overlay.html` — Overlay **100% transparente** para tu pantalla de código/navegador + marco opcional de webcam.
-  - `scenes/intermission.html` — Pantalla de pausa (*Breve pausa*) con lente ciclando entre operadores.
-  - `scenes/ending.html` — Pantalla de cierre con invitación a `labs.gaugelife.me/viendo-operadores`.
-- **`shared/`** — `tokens.css` (paleta exacta claro/oscuro), `lens.js` (motor del lente hiperbólico), `params.js` (parámetros por URL y escalado).
-- **`exports/`** — Versiones vectoriales SVG listas (`viendo-operadores-avatar.svg` y `viendo-operadores-banner.svg`).
+```text
+somepats-sci/
+├── index.html                        # Portal maestro de temáticas
+├── shared/                           # Motores gráficos y tokens reutilizables
+│   ├── params.js                     # Parámetros URL + escalado 1920×1080
+│   ├── tokens.css                    # Tokens de labs.gaugelife.me (Oscuro/Claro)
+│   ├── lens.js                       # Lente óptico hiperbólico (Canvas 2D)
+│   ├── gauge-tokens.css              # Tokens de gaugelife.me (Grafito/Papel)
+│   └── gauge-diagram.js              # Diagrama polar de marcos φ₀–φ₃ (Canvas 2D)
+│
+├── labs/                             # Temática: labs.gaugelife.me (libros y simuladores)
+│   ├── index.html                    # Índice de volúmenes (listo para futuros libros, ej. aidlc/)
+│   └── viendo-operadores/            # VOL. 01 · Viendo Operadores
+│       ├── index.html                # Hub y configurador OBS
+│       ├── scenes/                   # starting-soon, live-overlay, intermission, ending
+│       ├── assets/youtube-kit.html   # Generador PNG (Avatar, Banner, Miniaturas)
+│       └── exports/                  # SVGs vectoriales
+│
+└── implications/                     # Temática: gaugelife.me/implicaciones (φ₁ · proyectos personales)
+    ├── index.html                    # Hub con presets (Time Calculator, 2.5 Vision, Poop Manager, Cash Flow, Jineteapp)
+    ├── scenes/                       # starting-soon, live-overlay, intermission, ending
+    ├── assets/youtube-kit.html       # Generador PNG (Avatar, Banner, Miniaturas)
+    └── exports/                      # SVGs vectoriales
+```
 
 ---
 
-## Cómo cargar las escenas en OBS Studio
+## Comparativa visual entre temáticas
 
-### Opción A — Sin servidor (Archivo local)
-1. En OBS Studio, añade una fuente **Browser (Navegador)** a tu escena.
-2. Marca **Local file (Archivo local)** y selecciona el `.html` dentro de `scenes/`.
-3. Configura:
-   - **Width:** `1920`
-   - **Height:** `1080`
-   - **FPS:** `30` (o `60`)
-   - Marca **Shutdown source when not visible** y **Refresh browser when scene becomes active** (así la cuenta regresiva de *Starting Soon* se reinicia cada vez que cambias a esa escena).
+| Elemento | `labs/viendo-operadores` (`labs.gaugelife.me`) | `implications` (`gaugelife.me/implicaciones`) |
+|---|---|---|
+| **Estética** | Libro interactivo moderno · *liquid-glass* · cápsulas redondeadas | Cuaderno técnico-arquitectónico · plano · bordes rectos `1px` + grano |
+| **Fondo oscuro** | Carbón `#121315` | Grafito cálido `#161513` |
+| **Acento primario** | Rosa-carmesí `#ec6b82` (Claro: `#b52945`) | Latón/Ocre `#C99E67` (Papel: `#8C4F2B`) |
+| **Tipografía** | `Plus Jakarta Sans` + `Inter` + `JetBrains Mono` + `Newsreader` | `Iowan Old Style` / `Newsreader` (serif) + `JetBrains Mono` + sans |
+| **Motivo central** | Lente óptico hiperbólico (geodésicas sobre `ℝ`, `D`, `∇`, `Ĥ`) | Diagrama polar de marcos `φ₀`–`φ₃` apuntando a `φ₁` (`θ = 60°`) con `ser` |
 
-### Opción B — Con parámetros dinámicos por URL (Recomendado para cambiar capítulo/tarea al vuelo)
-Levanta un servidor local rápido en esta carpeta antes de tu stream:
+---
+
+## Uso rápido en OBS Studio
+
+Todas las escenas funcionan directamente como **Browser Source (`1920 × 1080`)** en OBS Studio, ya sea con **Local file** o mediante un servidor local rápido (puerto `8787` para no chocar con el `4321` de Astro):
 
 ```bash
 python3 -m http.server 8787
 ```
 
-Y usa en OBS (sin marcar *Local file*) URLs como:
+- **Portal de temáticas:** `http://localhost:8787/`
+- **Viendo Operadores (Hub):** `http://localhost:8787/labs/viendo-operadores/`
+- **Gauge Implications (Hub):** `http://localhost:8787/implications/`
 
-- **Starting Soon:**
-  `http://localhost:8787/scenes/starting-soon.html?chapter=Cap%C3%ADtulo%2002%20%C2%B7%20Vectores&sym=%E2%84%9D&task=Simulador%20de%20transformaciones&ep=STREAM%20%2302&mins=5`
-- **Overlay En Vivo (con webcam abajo-derecha):**
-  `http://localhost:8787/scenes/live-overlay.html?chapter=Cap.%2002%20%C2%B7%20Vectores&sym=%E2%84%9D&task=Programando%20Canvas%20en%20vivo&cam=br&name=VOL.%2001%20%C2%B7%20Santiago`
-- **Overlay En Vivo (sin webcam, solo código):**
-  Añade `&cam=off`.
-- **Pausa (con cuenta regresiva opcional de 3 min):**
-  `http://localhost:8787/scenes/intermission.html?chapter=Cap%C3%ADtulo%2002&sym=%E2%88%87&mins=3`
-- **Cierre:**
-  `http://localhost:8787/scenes/ending.html?chapter=Cap%C3%ADtulo%2002&sym=%C4%A4`
+### Ejemplos de URLs parametrizables en OBS
 
-> **Tip para la webcam en `live-overlay.html`:** El marco mide exactamente `400 × 225 px` (`16:9`) con un margen de `26 px` abajo y `30 px` a la derecha (`cam=br`). En OBS, coloca tu fuente de cámara **debajo** del Browser Source y ajústala a `400 × 225` en esa esquina (con un filtro *Image Mask* redondeado de 20 px si quieres esquinas curvas perfectas).
+- **Labs · Viendo Operadores (Starting Soon):**
+  `http://localhost:8787/labs/viendo-operadores/scenes/starting-soon.html?chapter=Cap%C3%ADtulo%2001%20%C2%B7%20Operar%20n%C3%BAmeros&sym=%E2%84%9D&ep=STREAM%20%2301&mins=5`
+- **Implications · Proyectos personales (Starting Soon):**
+  `http://localhost:8787/implications/scenes/starting-soon.html?project=2.5%20Vision&meta=2024%E2%80%932025%20%C2%B7%20F%C3%ADsica%20Atmosf%C3%A9rica&status=Investigaci%C3%B3n%20%C2%B7%20POC&tags=Python,%C3%93ptica%20Atmosf%C3%A9rica,Docker&mins=5`
+- **Implications · Overlay transparente (sin webcam):**
+  `http://localhost:8787/implications/scenes/live-overlay.html?project=Poop%20Manager&task=Firmware%20ESP32%20y%20sensor%20ultrasonido&tags=ESP32,FastAPI,PostgreSQL&cam=off`
 
-### Parámetros soportados en todas las escenas
-
-| Parámetro | Valores de ejemplo | Efecto |
-|---|---|---|
-| `mode` | `dark` (defecto) / `light` | Alterna entre modo oscuro editorial y papel claro |
-| `chapter` | `Capítulo 01 · Operar números` | Nombre del capítulo activo |
-| `sym` | `0/1`, `ℝ`, `D`, `∇`, `Ĥ`, `\|ψ⟩` | Símbolo matemático en la insignia |
-| `task` | `Diseñando simulador de bits` | Descripción de lo que estás construyendo |
-| `ep` | `STREAM #01` | Etiqueta de episodio (*Starting Soon*) |
-| `mins` | `5` (o `0` para ocultar) | Cuenta regresiva en minutos |
-| `node` | `0` (`ℝ`), `1` (`D`), `2` (`∇`), `3` (`Ĥ`) | Nodo activo inicial del lente hiperbólico |
-| `cam` | `br`, `bl`, `tr`, `off` | Posición u ocultamiento del marco webcam (*Live Overlay*) |
-| `name` | `VOL. 01 · Autor` o `off` | Etiqueta dentro del marco webcam |
-| `bar` / `brand` / `top` | `on` / `off` | Oculta elementos individuales del overlay |
+> **Modos de color:** Todas las escenas aceptan `?mode=dark` / `?mode=grafito` (defecto) y `?mode=light` / `?mode=papel`.
