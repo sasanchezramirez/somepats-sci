@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1920, initial-scale=1.0">
+  <title>Cierre · Viendo Operadores</title>
+  <link rel="stylesheet" href="../shared/tokens.css">
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .stage {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 64px 96px 56px;
+    }
+
+    .top-bar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .done-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 18px;
+      border-radius: var(--r-pill);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ok);
+      background: var(--aux-tint);
+      border: 1px solid rgba(106, 194, 163, 0.30);
+    }
+
+    .done-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+
+    .hero {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: center;
+      gap: 72px;
+      flex: 1;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--output);
+      margin-bottom: 20px;
+    }
+
+    .title {
+      font-family: var(--font-display);
+      font-size: 76px;
+      font-weight: 700;
+      line-height: 1.06;
+      letter-spacing: -0.035em;
+      color: var(--text);
+      margin-bottom: 22px;
+    }
+
+    .subtitle {
+      font-size: 24px;
+      line-height: 1.55;
+      color: var(--text-muted);
+      max-width: 740px;
+      margin-bottom: 42px;
+    }
+
+    .recap-card {
+      border-radius: var(--r-xl);
+      padding: 30px 34px;
+      max-width: 790px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .recap-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .recap-row .chapter-badge {
+      min-width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      font-size: 22px;
+    }
+
+    .recap-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .recap-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .cta-url-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 22px;
+      border-radius: var(--r-pill);
+      background: var(--text);
+      color: var(--bg);
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .cta-hint {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .lens-side {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .lens-side canvas {
+      width: 500px;
+      height: 500px;
+      display: block;
+    }
+
+    .journey-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 24px;
+      border-radius: var(--r-pill);
+      font-family: var(--font-math);
+      font-style: italic;
+      font-size: 21px;
+      color: var(--text-muted);
+    }
+
+    .journey-pill .hl {
+      color: var(--output);
+      font-weight: 500;
+    }
+
+    .bottom-bar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 24px;
+      border-top: 1px solid var(--rule);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .bottom-bar .url {
+      color: var(--text-body);
+    }
+  </style>
+</head>
+<body>
+  <main class="scene-stage stage" id="stage">
+    <header class="top-bar">
+      <div class="brand-mark">
+        <span class="brand-dot"></span>
+        <span>labs.gaugelife.me</span>
+      </div>
+      <div class="done-pill">
+        <span class="dot"></span>
+        <span>Sesión finalizada</span>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow">VOL. 01 · VIENDO OPERADORES</div>
+        <h1 class="title" id="headline">Gracias por acompañar la construcción.</h1>
+        <p class="subtitle" id="subcopy">Los avances y simuladores de hoy se integran en el libro interactivo. Nos vemos en el próximo capítulo.</p>
+
+        <div class="recap-card liquid-glass">
+          <div class="recap-row">
+            <span class="chapter-badge" id="symBadge">Ĥ</span>
+            <div>
+              <span class="recap-kicker">Trabajamos en</span>
+              <span class="recap-title" id="chapterName">Capítulo 01 · Operar números</span>
+            </div>
+          </div>
+
+          <div class="cta-row">
+            <span class="cta-url-pill">Explorar el libro → labs.gaugelife.me</span>
+            <span class="cta-hint" id="nextHint">Suscríbete para la próxima sesión</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lens-side">
+        <canvas id="opticalLens" width="500" height="500"></canvas>
+        <div class="journey-pill liquid-glass">
+          <span>0/1</span>
+          <span>→</span>
+          <span>ℝ</span>
+          <span>→</span>
+          <span>D</span>
+          <span>→</span>
+          <span>∇</span>
+          <span>→</span>
+          <span class="hl">Ĥ</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="bottom-bar">
+      <span class="url">labs.gaugelife.me/viendo-operadores</span>
+      <span>El VOD queda disponible en YouTube · Gracias por estar</span>
+    </footer>
+  </main>
+
+  <script src="../shared/params.js"></script>
+  <script src="../shared/lens.js"></script>
+  <script>
+    (function () {
+      var params = ViendoOps.getParams();
+      var mode = ViendoOps.applyMode(params);
+      ViendoOps.fitStage(document.getElementById('stage'));
+
+      document.getElementById('headline').textContent = params.get('title', 'Gracias por acompañar la construcción.');
+      document.getElementById('subcopy').textContent = params.get('subtitle', 'Los avances y simuladores de hoy se integran en el libro interactivo. Nos vemos en el próximo capítulo.');
+      document.getElementById('symBadge').textContent = params.get('sym', 'Ĥ');
+      document.getElementById('chapterName').textContent = params.get('chapter', 'Capítulo 01 · Operar números');
+      document.getElementById('nextHint').textContent = params.get('next', 'Suscríbete para la próxima sesión');
+
+      ViendoOps.createOpticalLens(document.getElementById('opticalLens'), {
+        size: 500,
+        mode: mode,
+        activeIndex: params.getNumber('node', 3), // Ĥ quantum horizon
+        cycleNodes: false,
+        rayCount: 14,
+        animate: true,
+        speed: 0.55
+      });
+    })();
+  </script>
+</body>
+</html>

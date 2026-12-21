@@ -1,0 +1,15 @@
+# macOS / OS metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+
+# Editor & temp files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Optional local raster exports if downloaded into workspace
+*.log

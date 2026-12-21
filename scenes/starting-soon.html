@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1920, initial-scale=1.0">
+  <title>Starting Soon · Viendo Operadores</title>
+  <link rel="stylesheet" href="../shared/tokens.css">
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .stage {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 64px 96px 56px;
+    }
+
+    /* Top Header */
+    .top-bar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .live-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 18px;
+      border-radius: var(--r-pill);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--output);
+      background: var(--output-tint);
+      border: 1px solid rgba(236, 107, 130, 0.30);
+    }
+
+    /* Center Split Layout */
+    .hero {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      align-items: center;
+      gap: 72px;
+      flex: 1;
+      padding: 20px 0;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--output);
+      margin-bottom: 20px;
+    }
+
+    .title {
+      font-family: var(--font-display);
+      font-size: 86px;
+      font-weight: 700;
+      line-height: 1.03;
+      letter-spacing: -0.035em;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+
+    .subtitle {
+      font-family: var(--font-body);
+      font-size: 26px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      max-width: 720px;
+      margin-bottom: 44px;
+    }
+
+    /* Session Card */
+    .session-card {
+      border-radius: var(--r-xl);
+      padding: 28px 32px;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .session-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .chapter-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .chapter-badge-lg {
+      min-width: 48px;
+      height: 48px;
+      padding: 0 12px;
+      border-radius: 12px;
+      font-size: 24px;
+    }
+
+    .chapter-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .chapter-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .chapter-name {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .task-text {
+      font-size: 18px;
+      line-height: 1.55;
+      color: var(--text-body);
+      padding-top: 18px;
+      border-top: 1px solid var(--rule);
+    }
+
+    /* Countdown Row */
+    .countdown-row {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      margin-top: 36px;
+    }
+
+    .countdown-box {
+      display: flex;
+      align-items: baseline;
+      gap: 18px;
+    }
+
+    .countdown-label {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .countdown-digits {
+      font-family: var(--font-mono);
+      font-size: 62px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .countdown-digits.ready {
+      color: var(--ok);
+      font-size: 38px;
+      letter-spacing: -0.01em;
+    }
+
+    .progress-track {
+      flex: 1;
+      max-width: 340px;
+      height: 4px;
+      border-radius: var(--r-pill);
+      background: var(--track);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--output-deep), var(--output));
+      border-radius: var(--r-pill);
+      transition: width 0.6s linear;
+    }
+
+    /* Right Optical Lens Column */
+    .lens-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 26px;
+    }
+
+    .lens-canvas-wrap {
+      position: relative;
+      width: 560px;
+      height: 560px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lens-canvas-wrap canvas {
+      width: 560px;
+      height: 560px;
+      display: block;
+    }
+
+    .lens-caption {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 20px;
+      border-radius: var(--r-pill);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .lens-caption strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .lens-caption .sym {
+      font-family: var(--font-math);
+      font-style: italic;
+      font-size: 18px;
+      color: var(--output);
+    }
+
+    /* Footer */
+    .bottom-bar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 24px;
+      border-top: 1px solid var(--rule);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .bottom-bar .url {
+      color: var(--text-body);
+    }
+
+    .operator-strip {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-family: var(--font-math);
+      font-style: italic;
+      font-size: 19px;
+      color: var(--text-faint);
+    }
+
+    .operator-strip .active-op {
+      color: var(--output);
+    }
+  </style>
+</head>
+<body>
+  <main class="scene-stage stage" id="stage">
+    <header class="top-bar">
+      <div class="brand-mark">
+        <span class="brand-dot pulse"></span>
+        <span>labs.gaugelife.me</span>
+      </div>
+      <div class="live-status-pill">
+        <span class="brand-dot pulse" style="width:7px;height:7px;"></span>
+        <span id="statusBadge">Comenzando pronto</span>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow" id="eyebrow">VOL. 01 · CONSTRUCCIÓN EN VIVO</div>
+        <h1 class="title" id="mainTitle">Viendo Operadores</h1>
+        <p class="subtitle" id="subtitle">De los bits a los operadores cuánticos y qubits — construyendo narrativa serena y simuladores interactivos.</p>
+
+        <div class="session-card liquid-glass">
+          <div class="session-top">
+            <div class="chapter-row">
+              <div class="chapter-badge chapter-badge-lg" id="symBadge">ℝ</div>
+              <div class="chapter-meta">
+                <span class="chapter-kicker">Sesión de hoy</span>
+                <span class="chapter-name" id="chapterName">Capítulo 01 · Operar números</span>
+              </div>
+            </div>
+            <span class="pill pill-aux" id="episodeTag">STREAM #01</span>
+          </div>
+          <p class="task-text" id="taskText">Diseñando nuevos simuladores visuales y afinando la narrativa matemática en vivo.</p>
+        </div>
+
+        <div class="countdown-row" id="countdownRow">
+          <div class="countdown-box">
+            <span class="countdown-label" id="countdownLabel">Iniciamos en</span>
+            <span class="countdown-digits" id="countdownDigits">05:00</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lens-panel">
+        <div class="lens-canvas-wrap">
+          <canvas id="opticalLens" width="560" height="560"></canvas>
+        </div>
+        <div class="lens-caption liquid-glass">
+          <span class="sym" id="activeOpSym">D</span>
+          <span>Lente hiperbólico · <strong id="activeOpLabel">Operador diferencial</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="bottom-bar">
+      <span class="url">labs.gaugelife.me/viendo-operadores</span>
+      <div class="operator-strip" aria-hidden="true">
+        <span>0/1</span>
+        <span>·</span>
+        <span id="op0">ℝ</span>
+        <span>·</span>
+        <span id="op1" class="active-op">D</span>
+        <span>·</span>
+        <span id="op2">∇</span>
+        <span>·</span>
+        <span id="op3">Ĥ</span>
+        <span>·</span>
+        <span>|ψ⟩</span>
+      </div>
+      <span>YouTube Live · Narrativa serena</span>
+    </footer>
+  </main>
+
+  <script src="../shared/params.js"></script>
+  <script src="../shared/lens.js"></script>
+  <script>
+    (function () {
+      var params = ViendoOps.getParams();
+      var mode = ViendoOps.applyMode(params);
+      ViendoOps.fitStage(document.getElementById('stage'));
+
+      // Populate customizable text
+      document.getElementById('eyebrow').textContent = params.get('eyebrow', 'VOL. 01 · CONSTRUCCIÓN EN VIVO');
+      document.getElementById('mainTitle').textContent = params.get('title', 'Viendo Operadores');
+      document.getElementById('subtitle').textContent = params.get('subtitle', 'De los bits a los operadores cuánticos y qubits — construyendo narrativa serena y simuladores interactivos.');
+      document.getElementById('symBadge').textContent = params.get('sym', 'ℝ');
+      document.getElementById('chapterName').textContent = params.get('chapter', 'Capítulo 01 · Operar números');
+      document.getElementById('taskText').textContent = params.get('task', 'Diseñando nuevos simuladores visuales y afinando la narrativa matemática en vivo.');
+      document.getElementById('episodeTag').textContent = params.get('ep', 'STREAM #01');
+
+      // Optical Lens with serene cycling across the 4 book landmarks
+      var opMeta = [
+        { sym: 'ℝ', label: 'Operaciones sobre reales' },
+        { sym: 'D', label: 'Operador diferencial' },
+        { sym: '∇', label: 'Campos y gradiente' },
+        { sym: 'Ĥ', label: 'Hamiltoniano cuántico' }
+      ];
+
+      var startNode = params.getNumber('node', 1);
+      var cycle = params.getBool('cycle', true);
+      var currentIdx = ((startNode % 4) + 4) % 4;
+
+      var lens = ViendoOps.createOpticalLens(document.getElementById('opticalLens'), {
+        size: 560,
+        mode: mode,
+        activeIndex: currentIdx,
+        cycleNodes: false,
+        rayCount: 15,
+        animate: true,
+        speed: 0.85
+      });
+
+      function updateOpIndicator(idx) {
+        document.getElementById('activeOpSym').textContent = opMeta[idx].sym;
+        document.getElementById('activeOpLabel').textContent = opMeta[idx].label;
+        for (var i = 0; i < 4; i++) {
+          var el = document.getElementById('op' + i);
+          if (el) el.className = i === idx ? 'active-op' : '';
+        }
+      }
+      updateOpIndicator(currentIdx);
+
+      if (cycle) {
+        setInterval(function () {
+          currentIdx = (currentIdx + 1) % 4;
+          lens.setActive(currentIdx);
+          updateOpIndicator(currentIdx);
+        }, 7000);
+      }
+
+      // Countdown Timer
+      var mins = params.getNumber('mins', 5);
+      var digitsEl = document.getElementById('countdownDigits');
+      var labelEl = document.getElementById('countdownLabel');
+      var fillEl = document.getElementById('progressFill');
+      var badgeEl = document.getElementById('statusBadge');
+
+      if (mins <= 0) {
+        document.getElementById('countdownRow').style.display = 'none';
+      } else {
+        var totalSecs = Math.round(mins * 60);
+        var remaining = totalSecs;
+
+        function renderTimer() {
+          if (remaining <= 0) {
+            labelEl.textContent = 'Estado';
+            digitsEl.textContent = 'Comenzando ahora';
+            digitsEl.classList.add('ready');
+            fillEl.style.width = '100%';
+            fillEl.style.background = 'var(--ok)';
+            badgeEl.textContent = 'En breve al aire';
+            return;
+          }
+          var m = Math.floor(remaining / 60);
+          var s = remaining % 60;
+          digitsEl.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+          fillEl.style.width = ((remaining / totalSecs) * 100).toFixed(2) + '%';
+        }
+
+        renderTimer();
+        var timer = setInterval(function () {
+          remaining -= 1;
+          renderTimer();
+          if (remaining <= 0) clearInterval(timer);
+        }, 1000);
+      }
+    })();
+  </script>
+</body>
+</html>

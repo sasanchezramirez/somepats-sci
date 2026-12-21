@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube Asset Studio · Viendo Operadores</title>
+  <link rel="stylesheet" href="../shared/tokens.css">
+  <style>
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 40px 28px 80px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 44px;
+    }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-muted);
+      text-decoration: none;
+      margin-bottom: 12px;
+    }
+
+    .back-link:hover { color: var(--text); }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .lead {
+      color: var(--text-muted);
+      font-size: 16px;
+      margin-top: 6px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: var(--r-pill);
+      background: var(--surface-tint);
+      border: 1px solid var(--rule-strong);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 8px 14px;
+      border-radius: var(--r-pill);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--text);
+      color: var(--bg);
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--surface-tint);
+      border: 1px solid var(--rule);
+      border-radius: var(--r-xl);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .card-spec {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--output);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .card-desc {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--rule-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-primary {
+      background: var(--output);
+      color: var(--output-contrast);
+      border-color: transparent;
+    }
+
+    .preview-frame {
+      background: var(--bg-deep);
+      border: 1px solid var(--rule);
+      border-radius: var(--r-lg);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .preview-frame canvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .avatar-row {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    @media (max-width: 780px) {
+      .avatar-row { grid-template-columns: 1fr; }
+    }
+
+    .avatar-preview-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .avatar-circle-mask {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--rule-strong);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+      flex-shrink: 0;
+    }
+
+    .avatar-circle-mask img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .field input, .field select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--rule-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--output);
+    }
+
+    .checkbox-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-body);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="page-header">
+      <div>
+        <a class="back-link" href="../index.html">← Volver al Hub del Canal</a>
+        <h1>YouTube Asset Studio</h1>
+        <p class="lead">Genera y descarga en PNG exacto el avatar, el banner con zona segura y las miniaturas de cada stream/VOD.</p>
+      </div>
+      <div class="mode-switch" role="group" aria-label="Modo de color">
+        <button class="mode-btn active" id="btnDark" type="button">Oscuro (#121315)</button>
+        <button class="mode-btn" id="btnLight" type="button">Claro (#f7f6f2)</button>
+      </div>
+    </header>
+
+    <!-- 1. THUMBNAIL GENERATOR (1280x720) -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-spec">YouTube Miniatura · 1280 × 720 px</div>
+          <h2 class="card-title">Generador de Miniaturas (Live &amp; VODs)</h2>
+          <p class="card-desc">Diseñada para leerse en móvil y dejar despejada la esquina inferior derecha para la duración de YouTube.</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" type="button" id="dlThumb">Descargar PNG (1280×720)</button>
+        </div>
+      </div>
+
+      <div class="controls-grid">
+        <div class="field">
+          <label for="thBadge">Etiqueta superior</label>
+          <input id="thBadge" type="text" value="EN VIVO · STREAM #01">
+        </div>
+        <div class="field">
+          <label for="thSym">Símbolo del capítulo</label>
+          <select id="thSym">
+            <option value="0/1">0/1 · Bits</option>
+            <option value="ℝ" selected>ℝ · Números reales</option>
+            <option value="D">D · Derivada</option>
+            <option value="∇">∇ · Campos vectoriales</option>
+            <option value="Ĥ">Ĥ · Hamiltoniano</option>
+            <option value="|ψ⟩">|ψ⟩ · Qubits</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="thNode">Nodo activo del lente</label>
+          <select id="thNode">
+            <option value="0">ℝ (Arriba izq.)</option>
+            <option value="1" selected>D (Arriba der.)</option>
+            <option value="2">∇ (Abajo der.)</option>
+            <option value="3">Ĥ (Abajo izq.)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="thLine1">Título (Línea 1)</label>
+          <input id="thLine1" type="text" value="Operar con">
+        </div>
+        <div class="field">
+          <label for="thLine2">Título (Línea 2 · Destacada)</label>
+          <input id="thLine2" type="text" value="números en vivo">
+        </div>
+        <div class="field" style="grid-column: span 2;">
+          <label for="thSub">Subtítulo / Pie</label>
+          <input id="thSub" type="text" value="Construyendo simuladores interactivos · VOL. 01">
+        </div>
+      </div>
+
+      <div class="preview-frame">
+        <canvas id="thumbCanvas" width="1280" height="720"></canvas>
+      </div>
+    </section>
+
+    <!-- 2. CHANNEL BANNER (2560x1440) -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-spec">YouTube Banner · 2560 × 1440 px</div>
+          <h2 class="card-title">Portada del Canal (con zona segura)</h2>
+          <p class="card-desc">Todo el contenido clave vive dentro del área segura de 1546 × 423 px visible en móvil, escritorio y TV.</p>
+        </div>
+        <div class="btn-row">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="toggleSafeZone">
+            Mostrar guías de zona segura
+          </label>
+          <button class="btn btn-primary" type="button" id="dlBanner">Descargar PNG (2560×1440)</button>
+        </div>
+      </div>
+
+      <div class="preview-frame">
+        <canvas id="bannerCanvas" width="2560" height="1440"></canvas>
+      </div>
+    </section>
+
+    <!-- 3. CHANNEL AVATAR (800x800) -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-spec">YouTube Avatar · 800 × 800 px</div>
+          <h2 class="card-title">Foto de Perfil / Símbolo del Canal</h2>
+          <p class="card-desc">El lente hiperbólico de <em>Viendo Operadores</em> centrado para el recorte circular de YouTube.</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" type="button" id="dlAvatar">Descargar PNG (800×800)</button>
+        </div>
+      </div>
+
+      <div class="avatar-row">
+        <div class="preview-frame">
+          <canvas id="avatarCanvas" width="800" height="800" style="max-width: 260px;"></canvas>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:18px;">
+          <p class="card-desc" style="font-size:15px;line-height:1.6;">
+            Vista previa con recorte circular real de YouTube (120 px y miniatura de comentarios). El punto carmesí en el nodo <strong>D</strong> y las geodésicas mantienen legibilidad incluso a 32×32 px.
+          </p>
+          <div class="avatar-preview-wrap" style="justify-content:flex-start;">
+            <div class="avatar-circle-mask"><img id="avatarCircleLg" alt="Avatar circular grande"></div>
+            <div class="avatar-circle-mask" style="width:56px;height:56px;"><img id="avatarCircleSm" alt="Avatar circular pequeño"></div>
+            <div class="avatar-circle-mask" style="width:36px;height:36px;"><img id="avatarCircleXs" alt="Avatar mini"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="../shared/lens.js"></script>
+  <script>
+    (function () {
+      var mode = 'dark';
+
+      function getPalette(m) {
+        if (m === 'light') {
+          return {
+            bg: '#f7f6f2',
+            bg2: '#efece6',
+            surface: '#ffffff',
+            text: '#18191c',
+            body: '#33363d',
+            muted: '#6c707a',
+            faint: '#969ba5',
+            accent: '#b52945',
+            accentTint: 'rgba(181, 41, 69, 0.11)',
+            accentBorder: 'rgba(181, 41, 69, 0.28)',
+            aux: '#2b7059',
+            rule: 'rgba(24, 25, 28, 0.10)',
+            grid: 'rgba(24, 25, 28, 0.032)'
+          };
+        }
+        return {
+          bg: '#121315',
+          bg2: '#17191d',
+          surface: '#1c1f25',
+          text: '#f2f1ec',
+          body: '#cfd1d6',
+          muted: '#8e929c',
+          faint: '#626670',
+          accent: '#ec6b82',
+          accentTint: 'rgba(236, 107, 130, 0.15)',
+          accentBorder: 'rgba(236, 107, 130, 0.34)',
+          aux: '#6ac2a3',
+          rule: 'rgba(255, 255, 255, 0.09)',
+          grid: 'rgba(255, 255, 255, 0.026)'
+        };
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function drawEditorialBackdrop(ctx, w, h, pal, glowX, glowY, gridSize) {
+        ctx.fillStyle = pal.bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Ambient crimson radial glow behind optical lens
+        var g1 = ctx.createRadialGradient(w * glowX, h * glowY, 10, w * glowX, h * glowY, w * 0.45);
+        g1.addColorStop(0, mode === 'dark' ? 'rgba(236, 107, 130, 0.13)' : 'rgba(181, 41, 69, 0.07)');
+        g1.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g1;
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle emerald counter-glow
+        var g2 = ctx.createRadialGradient(w * 0.14, h * 0.85, 10, w * 0.14, h * 0.85, w * 0.38);
+        g2.addColorStop(0, mode === 'dark' ? 'rgba(106, 194, 163, 0.06)' : 'rgba(43, 112, 89, 0.05)');
+        g2.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g2;
+        ctx.fillRect(0, 0, w, h);
+
+        // Editorial precision grid
+        ctx.strokeStyle = pal.grid;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (var x = gridSize; x < w; x += gridSize) {
+          ctx.moveTo(x + 0.5, 0);
+          ctx.lineTo(x + 0.5, h);
+        }
+        for (var y = gridSize; y < h; y += gridSize) {
+          ctx.moveTo(0, y + 0.5);
+          ctx.lineTo(w, y + 0.5);
+        }
+        ctx.stroke();
+      }
+
+      function renderLensOffscreen(size, activeIndex, showMedallion, showLabels, rayCount) {
+        var off = document.createElement('canvas');
+        off.width = size;
+        off.height = size;
+        // Force 1x DPR for exact pixel rendering
+        var savedDpr = window.devicePixelRatio;
+        try {
+          Object.defineProperty(window, 'devicePixelRatio', { value: 1, configurable: true });
+        } catch (e) {}
+        ViendoOps.createOpticalLens(off, {
+          size: size,
+          mode: mode,
+          activeIndex: activeIndex,
+          showMedallion: showMedallion,
+          showLabels: showLabels,
+          rayCount: rayCount || 15,
+          animate: false
+        });
+        try {
+          Object.defineProperty(window, 'devicePixelRatio', { value: savedDpr, configurable: true });
+        } catch (e) {}
+        return off;
+      }
+
+      /* 1. Render Thumbnail (1280x720) */
+      function renderThumbnail() {
+        var canvas = document.getElementById('thumbCanvas');
+        var ctx = canvas.getContext('2d');
+        var w = 1280, h = 720;
+        var pal = getPalette(mode);
+
+        var badgeText = document.getElementById('thBadge').value || 'EN VIVO · STREAM #01';
+        var sym = document.getElementById('thSym').value || 'ℝ';
+        var nodeIdx = Number(document.getElementById('thNode').value || 1);
+        var line1 = document.getElementById('thLine1').value || 'Operar con';
+        var line2 = document.getElementById('thLine2').value || 'números en vivo';
+        var sub = document.getElementById('thSub').value || 'Construyendo simuladores interactivos · VOL. 01';
+
+        drawEditorialBackdrop(ctx, w, h, pal, 0.78, 0.48, 64);
+
+        // Subtle outer border hairline
+        ctx.strokeStyle = pal.rule;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(24, 24, w - 48, h - 48);
+
+        // Right-side giant Optical Lens (shifted slightly up so YouTube timestamp in bottom-right stays clean)
+        var lensSize = 540;
+        var lensImg = renderLensOffscreen(lensSize, nodeIdx, true, true, 15);
+        ctx.drawImage(lensImg, 710, 74, lensSize, lensSize);
+
+        // Top-left live pill
+        ctx.font = '600 18px "JetBrains Mono", monospace';
+        var badgeW = ctx.measureText(badgeText).width + 64;
+        drawRoundedRect(ctx, 76, 74, badgeW, 44, 22);
+        ctx.fillStyle = pal.accentTint;
+        ctx.fill();
+        ctx.strokeStyle = pal.accentBorder;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Crimson dot inside pill
+        ctx.fillStyle = pal.accent;
+        ctx.beginPath();
+        ctx.arc(102, 96, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = pal.accent;
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'left';
+        ctx.fillText(badgeText, 120, 97);
+
+        // Chapter symbol badge next to pill
+        var symX = 76 + badgeW + 16;
+        drawRoundedRect(ctx, symX, 74, 58, 44, 12);
+        ctx.fillStyle = pal.surface;
+        ctx.fill();
+        ctx.strokeStyle = pal.rule;
+        ctx.stroke();
+        ctx.font = 'italic 400 25px "Newsreader", Georgia, serif';
+        ctx.fillStyle = pal.text;
+        ctx.textAlign = 'center';
+        ctx.fillText(sym, symX + 29, 98);
+
+        // Editorial Book Kicker
+        ctx.textAlign = 'left';
+        ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = pal.muted;
+        ctx.fillText('Viendo Operadores', 76, 174);
+
+        // Big High-Impact Display Headline (readable on mobile)
+        ctx.font = '800 76px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = pal.text;
+        ctx.fillText(line1, 74, 266);
+
+        ctx.fillStyle = pal.accent;
+        ctx.fillText(line2, 74, 356);
+
+        // Subtitle
+        ctx.font = '500 25px "Inter", sans-serif';
+        ctx.fillStyle = pal.body;
+        ctx.fillText(sub, 76, 446);
+
+        // Bottom hairline + brand mark
+        ctx.strokeStyle = pal.rule;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(76, 594);
+        ctx.lineTo(680, 594);
+        ctx.stroke();
+
+        ctx.fillStyle = pal.accent;
+        ctx.beginPath();
+        ctx.arc(84, 634, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = pal.text;
+        ctx.fillText('labs.gaugelife.me', 104, 635);
+
+        ctx.font = '400 18px "JetBrains Mono", monospace';
+        ctx.fillStyle = pal.muted;
+        ctx.fillText('0/1 · ℝ · D · ∇ · Ĥ', 356, 635);
+      }
+
+      /* 2. Render YouTube Banner (2560x1440) */
+      function renderBanner() {
+        var canvas = document.getElementById('bannerCanvas');
+        var ctx = canvas.getContext('2d');
+        var w = 2560, h = 1440;
+        var pal = getPalette(mode);
+        var showGuides = document.getElementById('toggleSafeZone').checked;
+
+        drawEditorialBackdrop(ctx, w, h, pal, 0.67, 0.5, 96);
+
+        // Faint horizontal editorial rule spanning desktop band
+        ctx.strokeStyle = pal.rule;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 508);
+        ctx.lineTo(w, 508);
+        ctx.moveTo(0, 931);
+        ctx.lineTo(w, 931);
+        ctx.stroke();
+
+        // Subtle giant ghost math symbols in TV margins (outside mobile safe zone)
+        ctx.save();
+        ctx.font = 'italic 400 110px "Newsreader", Georgia, serif';
+        ctx.fillStyle = mode === 'dark' ? 'rgba(255,255,255,0.03)' : 'rgba(24,25,28,0.035)';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('0/1', 250, 720);
+        ctx.fillText('Ĥ |ψ⟩', 2310, 720);
+        ctx.restore();
+
+        // Safe Zone Content (x: 507..2053, y: 508..931)
+        // Left text block: x = 560..1580
+        // Right optical lens: centered at x = 1810, y = 720, diameter = 370
+        var lensSize = 376;
+        var lensImg = renderLensOffscreen(lensSize, 1, true, true, 15);
+        ctx.drawImage(lensImg, 1654, 532, lensSize, lensSize);
+
+        // Top eyebrow inside safe zone
+        ctx.fillStyle = pal.accent;
+        ctx.beginPath();
+        ctx.arc(572, 608, 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.font = '600 24px "JetBrains Mono", monospace';
+        ctx.fillStyle = pal.accent;
+        ctx.fillText('VOL. 01 · LIBRO INTERACTIVO EN CONSTRUCCIÓN', 596, 609);
+
+        // Main Channel Title
+        ctx.font = '700 92px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = pal.text;
+        ctx.fillText('Viendo Operadores', 562, 706);
+
+        // Subtitle
+        ctx.font = '400 28px "Inter", sans-serif';
+        ctx.fillStyle = pal.muted;
+        ctx.fillText('De los bits a los operadores cuánticos y qubits · Streams de creación', 566, 788);
+
+        // Bottom URL pill inside safe zone
+        ctx.font = '500 22px "JetBrains Mono", monospace';
+        ctx.fillStyle = pal.body;
+        ctx.fillText('labs.gaugelife.me/viendo-operadores   ·   0/1 → ℝ → D → ∇ → Ĥ', 566, 856);
+
+        // Optional YouTube Safe-Zone Overlay Guide
+        if (showGuides) {
+          ctx.save();
+          // Desktop band (2560 x 423)
+          ctx.strokeStyle = 'rgba(106, 194, 163, 0.6)';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([14, 10]);
+          ctx.strokeRect(2, 508, 2556, 423);
+
+          // Mobile & All-Devices Safe Area (1546 x 423)
+          ctx.strokeStyle = 'rgba(236, 107, 130, 0.9)';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(507, 508, 1546, 423);
+          ctx.setLineDash([]);
+
+          ctx.font = '600 24px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#ec6b82';
+          ctx.fillText('ZONA SEGURA (1546 × 423 · MÓVIL + DESKTOP + TV)', 524, 482);
+          ctx.fillStyle = '#6ac2a3';
+          ctx.fillText('ANCHO DESKTOP (2560 × 423)', 32, 482);
+          ctx.restore();
+        }
+      }
+
+      /* 3. Render Channel Avatar (800x800) */
+      function renderAvatar() {
+        var canvas = document.getElementById('avatarCanvas');
+        var ctx = canvas.getContext('2d');
+        var s = 800;
+        var pal = getPalette(mode);
+
+        ctx.fillStyle = pal.bg;
+        ctx.fillRect(0, 0, s, s);
+
+        // Soft crimson aura centered slightly toward active node D
+        var g = ctx.createRadialGradient(470, 330, 30, 400, 400, 400);
+        g.addColorStop(0, mode === 'dark' ? 'rgba(236, 107, 130, 0.16)' : 'rgba(181, 41, 69, 0.08)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, s, s);
+
+        var lensSize = 760;
+        var lensImg = renderLensOffscreen(lensSize, 1, true, true, 15);
+        ctx.drawImage(lensImg, (s - lensSize) / 2, (s - lensSize) / 2, lensSize, lensSize);
+
+        var dataUrl = canvas.toDataURL('image/png');
+        document.getElementById('avatarCircleLg').src = dataUrl;
+        document.getElementById('avatarCircleSm').src = dataUrl;
+        document.getElementById('avatarCircleXs').src = dataUrl;
+      }
+
+      function renderAll() {
+        renderThumbnail();
+        renderBanner();
+        renderAvatar();
+      }
+
+      function downloadCanvas(canvasId, filename) {
+        var canvas = document.getElementById(canvasId);
+        var link = document.createElement('a');
+        link.download = filename;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      }
+
+      // Bindings
+      ['thBadge', 'thSym', 'thNode', 'thLine1', 'thLine2', 'thSub'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', renderThumbnail);
+        document.getElementById(id).addEventListener('change', renderThumbnail);
+      });
+
+      document.getElementById('toggleSafeZone').addEventListener('change', renderBanner);
+
+      document.getElementById('btnDark').addEventListener('click', function () {
+        mode = 'dark';
+        document.documentElement.setAttribute('data-mode', 'dark');
+        this.classList.add('active');
+        document.getElementById('btnLight').classList.remove('active');
+        renderAll();
+      });
+
+      document.getElementById('btnLight').addEventListener('click', function () {
+        mode = 'light';
+        document.documentElement.setAttribute('data-mode', 'light');
+        this.classList.add('active');
+        document.getElementById('btnDark').classList.remove('active');
+        renderAll();
+      });
+
+      document.getElementById('dlThumb').addEventListener('click', function () {
+        downloadCanvas('thumbCanvas', 'viendo-operadores-thumbnail-1280x720.png');
+      });
+
+      document.getElementById('dlBanner').addEventListener('click', function () {
+        // Temporarily hide safe zone guides on download!
+        var cb = document.getElementById('toggleSafeZone');
+        var prev = cb.checked;
+        if (prev) {
+          cb.checked = false;
+          renderBanner();
+        }
+        downloadCanvas('bannerCanvas', 'viendo-operadores-banner-2560x1440.png');
+        if (prev) {
+          cb.checked = true;
+          renderBanner();
+        }
+      });
+
+      document.getElementById('dlAvatar').addEventListener('click', function () {
+        downloadCanvas('avatarCanvas', 'viendo-operadores-avatar-800x800.png');
+      });
+
+      // Wait for web fonts so Canvas renders Plus Jakarta Sans / Newsreader / JetBrains Mono crisply
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(renderAll);
+      } else {
+        window.addEventListener('load', renderAll);
+      }
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

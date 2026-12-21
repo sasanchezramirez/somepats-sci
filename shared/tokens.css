@@ -1,0 +1,263 @@
+/* ==========================================================================
+   Viendo Operadores — Broadcast Visual Identity Tokens
+   Faithful to labs.gaugelife.me (Dark Editorial Default + Optional Light Mode)
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+
+:root,
+[data-mode="dark"] {
+  /* Core Surfaces */
+  --bg: #121315;
+  --bg-deep: #0c0d0f;
+  --plot-bg: #17191d;
+  --surface-tint: #1b1d21;
+  --surface: #22252b;
+  --track: #2b2f36;
+
+  /* Ink / Typography */
+  --text: #f2f1ec;
+  --text-body: #cfd1d6;
+  --text-muted: #8e929c;
+  --text-faint: #626670;
+
+  /* Hairlines & Rules */
+  --rule: rgba(255, 255, 255, 0.08);
+  --rule-strong: rgba(255, 255, 255, 0.14);
+
+  /* Semantic Accents (Exact labs.gaugelife.me dark tokens) */
+  --output: #ec6b82;
+  --output-deep: #b52945;
+  --output-tint: rgba(236, 107, 130, 0.15);
+  --output-glow: rgba(236, 107, 130, 0.32);
+  --output-contrast: #181012;
+
+  --input: #e5e3dd;
+  --input-tint: rgba(229, 227, 221, 0.10);
+
+  --aux: #6ac2a3;
+  --ok: #6ac2a3;
+  --aux-tint: rgba(106, 194, 163, 0.14);
+  --secant: #9499a4;
+
+  /* Liquid Glass */
+  --glass-bg: rgba(30, 33, 39, 0.72);
+  --glass-bg-strong: rgba(24, 27, 33, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.11);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12),
+                     inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+  --glass-shadow: 0 24px 60px rgba(0, 0, 0, 0.52),
+                  0 4px 16px rgba(0, 0, 0, 0.32);
+
+  /* Typography */
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-math: "Newsreader", Georgia, "Times New Roman", serif;
+
+  /* Radii & Motion */
+  --r-xl: 24px;
+  --r-lg: 18px;
+  --r-md: 12px;
+  --r-sm: 8px;
+  --r-pill: 999px;
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-mode="light"] {
+  --bg: #f7f6f2;
+  --bg-deep: #efece6;
+  --plot-bg: #ffffff;
+  --surface-tint: #efece6;
+  --surface: #ffffff;
+  --track: #e4e1d9;
+
+  --text: #18191c;
+  --text-body: #33363d;
+  --text-muted: #6c707a;
+  --text-faint: #969ba5;
+
+  --rule: rgba(24, 25, 28, 0.09);
+  --rule-strong: rgba(24, 25, 28, 0.16);
+
+  --output: #b52945;
+  --output-deep: #8f1d34;
+  --output-tint: rgba(181, 41, 69, 0.10);
+  --output-glow: rgba(181, 41, 69, 0.24);
+  --output-contrast: #ffffff;
+
+  --input: #23252a;
+  --input-tint: rgba(35, 37, 42, 0.07);
+
+  --aux: #2b7059;
+  --ok: #2b7059;
+  --aux-tint: rgba(43, 112, 89, 0.11);
+  --secant: #7d828d;
+
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-strong: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(24, 25, 28, 0.10);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9),
+                     inset 0 -1px 0 rgba(24, 25, 28, 0.06);
+  --glass-shadow: 0 24px 56px rgba(24, 25, 28, 0.10),
+                  0 4px 14px rgba(24, 25, 28, 0.06);
+}
+
+/* Base Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  font-family: var(--font-body);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Shared Brand Primitives */
+.brand-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--output);
+  box-shadow: 0 0 14px var(--output-glow);
+  flex-shrink: 0;
+}
+
+.brand-dot.pulse {
+  animation: vo-dot-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes vo-dot-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(236, 107, 130, 0.55), 0 0 14px var(--output-glow);
+  }
+  50% {
+    opacity: 0.78;
+    transform: scale(0.92);
+    box-shadow: 0 0 0 7px rgba(236, 107, 130, 0), 0 0 6px var(--output-glow);
+  }
+}
+
+.liquid-glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+
+.liquid-glass-strong {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+
+.mono-label {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.math-symbol {
+  font-family: var(--font-math);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.chapter-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 9px;
+  border-radius: var(--r-sm);
+  background: var(--output-tint);
+  border: 1px solid rgba(236, 107, 130, 0.28);
+  color: var(--output);
+  font-family: var(--font-math);
+  font-style: italic;
+  font-size: 18px;
+  line-height: 1;
+}
+
+[data-mode="light"] .chapter-badge {
+  border-color: rgba(181, 41, 69, 0.22);
+}
+
+/* Editorial Ambient Paper/Grid Texture for Full-Screen Scenes */
+.scene-stage {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.scene-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 75% 65% at 74% 48%, rgba(236, 107, 130, 0.075), transparent 68%),
+    radial-gradient(ellipse 55% 50% at 18% 82%, rgba(106, 194, 163, 0.045), transparent 65%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 80px 80px, 80px 80px;
+}
+
+[data-mode="light"] .scene-stage::before {
+  background-image:
+    radial-gradient(ellipse 75% 65% at 74% 48%, rgba(181, 41, 69, 0.06), transparent 68%),
+    radial-gradient(ellipse 55% 50% at 18% 82%, rgba(43, 112, 89, 0.045), transparent 65%),
+    linear-gradient(to right, rgba(24, 25, 28, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 25, 28, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 80px 80px, 80px 80px;
+}
+
+/* Subtle horizontal hairline divider */
+.hairline {
+  width: 100%;
+  height: 1px;
+  background: var(--rule);
+}
+
+/* Pill tag */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: var(--r-pill);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  border: 1px solid var(--rule-strong);
+  background: var(--surface-tint);
+  color: var(--text-body);
+}
+
+.pill-accent {
+  border-color: rgba(236, 107, 130, 0.30);
+  background: var(--output-tint);
+  color: var(--output);
+}
+
+.pill-aux {
+  border-color: rgba(106, 194, 163, 0.30);
+  background: var(--aux-tint);
+  color: var(--aux);
+}

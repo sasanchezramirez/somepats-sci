@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Viendo Operadores · Kit Visual &amp; OBS Studio</title>
+  <link rel="stylesheet" href="shared/tokens.css">
+  <style>
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0 28px 96px;
+    }
+
+    .shell {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    /* Sticky Editorial Nav */
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 26px 0;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 48px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--rule-strong);
+      background: var(--surface-tint);
+      color: var(--text);
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--output);
+    }
+
+    .btn-primary {
+      background: var(--output);
+      color: var(--output-contrast);
+      border-color: transparent;
+    }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      align-items: center;
+      gap: 48px;
+      padding-bottom: 52px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    @media (max-width: 880px) {
+      .hero { grid-template-columns: 1fr; }
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--output);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 4vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      margin-bottom: 16px;
+    }
+
+    .lead {
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--text-muted);
+      max-width: 620px;
+      margin-bottom: 28px;
+    }
+
+    .hero-lens {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hero-lens canvas {
+      width: 260px;
+      height: 260px;
+      display: block;
+    }
+
+    .hero-lens-caption {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Sections */
+    .section {
+      padding-top: 52px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .section-sub {
+      color: var(--text-muted);
+      font-size: 15px;
+      margin-top: 4px;
+    }
+
+    /* Configurator Panel */
+    .config-card {
+      background: var(--surface-tint);
+      border: 1px solid var(--rule);
+      border-radius: var(--r-xl);
+      padding: 24px;
+      margin-bottom: 32px;
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .field input, .field select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--rule-strong);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--output);
+    }
+
+    /* Scenes 2x2 Grid */
+    .scenes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    @media (max-width: 960px) {
+      .scenes-grid { grid-template-columns: 1fr; }
+    }
+
+    .scene-card {
+      background: var(--surface-tint);
+      border: 1px solid var(--rule);
+      border-radius: var(--r-xl);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .scene-preview {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--bg-deep);
+      border-bottom: 1px solid var(--rule);
+      overflow: hidden;
+    }
+
+    .scene-preview iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      pointer-events: none;
+    }
+
+    .scene-meta {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .scene-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .scene-name {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .scene-desc {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .scene-file {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-body);
+      background: var(--bg);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 8px 10px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .scene-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    /* Brand Kit Palette & Typography */
+    .kit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 860px) {
+      .kit-grid { grid-template-columns: 1fr; }
+    }
+
+    .kit-card {
+      background: var(--surface-tint);
+      border: 1px solid var(--rule);
+      border-radius: var(--r-xl);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .swatch-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .swatch {
+      background: var(--bg);
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .swatch-color {
+      height: 44px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .swatch-name {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .swatch-hex {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .type-row {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .type-row:last-child { border-bottom: none; }
+
+    .type-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--output);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 12px 18px;
+      border-radius: var(--r-pill);
+      background: var(--text);
+      color: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="top-nav">
+      <div class="brand">
+        <span class="brand-dot pulse"></span>
+        <span>Viendo Operadores · Broadcast Kit</span>
+      </div>
+      <div class="nav-actions">
+        <a class="btn btn-primary" href="assets/youtube-kit.html">YouTube Asset Studio →</a>
+        <a class="btn" href="scenes/starting-soon.html" target="_blank">Abrir Starting Soon</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow">VOL. 01 · IDENTIDAD PARA YOUTUBE &amp; OBS STUDIO</div>
+        <h1>Imagen visual para stremear «Viendo Operadores»</h1>
+        <p class="lead">
+          Extensión en vivo del lenguaje editorial de <strong>labs.gaugelife.me</strong>: modo oscuro carbón
+          (<code>#121315</code>), acento rosa-carmesí (<code>#ec6b82</code>), superficies <em>liquid-glass</em> y
+          el lente óptico hiperbólico animado. Listo para usar como Browser Sources locales en OBS.
+        </p>
+        <div class="nav-actions">
+          <a class="btn btn-primary" href="#escenas">Configurar escenas OBS</a>
+          <a class="btn" href="assets/youtube-kit.html">Descargar Avatar, Banner y Miniaturas</a>
+        </div>
+      </div>
+
+      <div class="hero-lens">
+        <canvas id="heroLens" width="260" height="260"></canvas>
+        <span class="hero-lens-caption">VOL. 01 · Lente hiperbólico interactivo</span>
+      </div>
+    </section>
+
+    <!-- OBS CONFIGURATOR + SCENES -->
+    <section class="section" id="escenas">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">1. Escenas OBS Studio (1920 × 1080)</h2>
+          <p class="section-sub">Edita los datos de la sesión actual para previsualizar en vivo y copiar la ruta lista para OBS.</p>
+        </div>
+        <button class="btn" type="button" id="applyBtn">Actualizar vistas previas</button>
+      </div>
+
+      <div class="config-card">
+        <div class="config-grid">
+          <div class="field">
+            <label for="cfgChapter">Capítulo actual</label>
+            <input id="cfgChapter" type="text" value="Capítulo 01 · Operar números">
+          </div>
+          <div class="field">
+            <label for="cfgSym">Símbolo</label>
+            <select id="cfgSym">
+              <option value="0/1">0/1 (Bits)</option>
+              <option value="ℝ" selected>ℝ (Números)</option>
+              <option value="D">D (Derivada)</option>
+              <option value="∇">∇ (Gradiente)</option>
+              <option value="Ĥ">Ĥ (Hamiltoniano)</option>
+              <option value="|ψ⟩">|ψ⟩ (Qubits)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfgTask">Tarea / Foco en pantalla</label>
+            <input id="cfgTask" type="text" value="Construyendo simulador interactivo en Canvas">
+          </div>
+          <div class="field">
+            <label for="cfgEp">Etiqueta de episodio</label>
+            <input id="cfgEp" type="text" value="STREAM #01">
+          </div>
+          <div class="field">
+            <label for="cfgMins">Minutos Starting Soon</label>
+            <input id="cfgMins" type="number" min="0" max="60" value="5">
+          </div>
+          <div class="field">
+            <label for="cfgCam">Posición Webcam (Overlay)</label>
+            <select id="cfgCam">
+              <option value="br" selected>Abajo derecha (400×225)</option>
+              <option value="bl">Abajo izquierda</option>
+              <option value="tr">Arriba derecha</option>
+              <option value="off">Sin webcam (solo código)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfgName">Etiqueta de webcam</label>
+            <input id="cfgName" type="text" value="VOL. 01 · Autor">
+          </div>
+          <div class="field">
+            <label for="cfgMode">Tema de escena</label>
+            <select id="cfgMode">
+              <option value="dark" selected>Oscuro (#121315)</option>
+              <option value="light">Claro (#f7f6f2)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="scenes-grid">
+        <!-- Starting Soon -->
+        <article class="scene-card">
+          <div class="scene-preview">
+            <iframe id="frameStart" title="Starting Soon"></iframe>
+          </div>
+          <div class="scene-meta">
+            <div class="scene-top">
+              <h3 class="scene-name">Starting Soon · Comenzando pronto</h3>
+              <span class="pill pill-accent">1920×1080</span>
+            </div>
+            <p class="scene-desc">Pantalla de apertura con cuenta regresiva, tarjeta de la sesión de hoy y lente óptico ciclando entre operadores.</p>
+            <div class="scene-file" id="urlStart"></div>
+            <div class="scene-actions">
+              <a class="btn btn-primary" id="openStart" target="_blank">Abrir escena ↗</a>
+              <button class="btn" type="button" data-copy="urlStart">Copiar query OBS</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Live Overlay -->
+        <article class="scene-card">
+          <div class="scene-preview">
+            <iframe id="frameLive" title="Overlay En Vivo"></iframe>
+          </div>
+          <div class="scene-meta">
+            <div class="scene-top">
+              <h3 class="scene-name">En Vivo · Overlay transparente</h3>
+              <span class="pill pill-aux">Transparente</span>
+            </div>
+            <p class="scene-desc">HUD <em>liquid-glass</em> no invasivo sobre tu código/navegador: píldora EN VIVO, tarea actual y marco transparente opcional de webcam.</p>
+            <div class="scene-file" id="urlLive"></div>
+            <div class="scene-actions">
+              <a class="btn btn-primary" id="openLive" target="_blank">Abrir escena ↗</a>
+              <button class="btn" type="button" data-copy="urlLive">Copiar query OBS</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Intermission -->
+        <article class="scene-card">
+          <div class="scene-preview">
+            <iframe id="frameBrb" title="Pausa BRB"></iframe>
+          </div>
+          <div class="scene-meta">
+            <div class="scene-top">
+              <h3 class="scene-name">Pausa · Breve pausa (BRB)</h3>
+              <span class="pill">Serena</span>
+            </div>
+            <p class="scene-desc">Composición centrada con el lente hiperbólico rotando entre ℝ, D, ∇ y Ĥ mientras descansas o ajustas código fuera de cámara.</p>
+            <div class="scene-file" id="urlBrb"></div>
+            <div class="scene-actions">
+              <a class="btn btn-primary" id="openBrb" target="_blank">Abrir escena ↗</a>
+              <button class="btn" type="button" data-copy="urlBrb">Copiar query OBS</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Ending -->
+        <article class="scene-card">
+          <div class="scene-preview">
+            <iframe id="frameEnd" title="Cierre"></iframe>
+          </div>
+          <div class="scene-meta">
+            <div class="scene-top">
+              <h3 class="scene-name">Cierre · Fin de la sesión</h3>
+              <span class="pill pill-aux">Outro</span>
+            </div>
+            <p class="scene-desc">Pantalla de despedida enfocada en el horizonte cuántico (Ĥ) con invitación clara a explorar el libro en labs.gaugelife.me.</p>
+            <div class="scene-file" id="urlEnd"></div>
+            <div class="scene-actions">
+              <a class="btn btn-primary" id="openEnd" target="_blank">Abrir escena ↗</a>
+              <button class="btn" type="button" data-copy="urlEnd">Copiar query OBS</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- BRAND KIT SUMMARY -->
+    <section class="section" id="identidad">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">2. Sistema Visual (Tokens de labs.gaugelife.me)</h2>
+          <p class="section-sub">Paleta semántica y jerarquía tipográfica heredadas exactamente del libro para máxima coherencia.</p>
+        </div>
+        <a class="btn btn-primary" href="assets/youtube-kit.html">Abrir YouTube Asset Studio →</a>
+      </div>
+
+      <div class="kit-grid">
+        <div class="kit-card">
+          <h3 class="scene-name">Paleta Oscura Editorial</h3>
+          <div class="swatch-list">
+            <div class="swatch">
+              <div class="swatch-color" style="background:#121315;"></div>
+              <span class="swatch-name">Lienzo (--bg)</span>
+              <span class="swatch-hex">#121315</span>
+            </div>
+            <div class="swatch">
+              <div class="swatch-color" style="background:#22252b;"></div>
+              <span class="swatch-name">Superficie</span>
+              <span class="swatch-hex">#22252b</span>
+            </div>
+            <div class="swatch">
+              <div class="swatch-color" style="background:#ec6b82;"></div>
+              <span class="swatch-name">Operador / LIVE</span>
+              <span class="swatch-hex">#ec6b82</span>
+            </div>
+            <div class="swatch">
+              <div class="swatch-color" style="background:#6ac2a3;"></div>
+              <span class="swatch-name">Auxiliar / OK</span>
+              <span class="swatch-hex">#6ac2a3</span>
+            </div>
+            <div class="swatch">
+              <div class="swatch-color" style="background:#f2f1ec;"></div>
+              <span class="swatch-name">Tinta primaria</span>
+              <span class="swatch-hex">#f2f1ec</span>
+            </div>
+            <div class="swatch">
+              <div class="swatch-color" style="background:#8e929c;"></div>
+              <span class="swatch-name">Texto secundario</span>
+              <span class="swatch-hex">#8e929c</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="kit-card">
+          <h3 class="scene-name">Tipografía del Canal</h3>
+          <div class="type-row">
+            <span class="type-meta">Display / Títulos · Plus Jakarta Sans (600–800)</span>
+            <span style="font-family:var(--font-display);font-size:28px;font-weight:700;letter-spacing:-0.03em;">Viendo Operadores</span>
+          </div>
+          <div class="type-row">
+            <span class="type-meta">Cuerpo / Subtítulos · Inter (400–500)</span>
+            <span style="font-family:var(--font-body);font-size:16px;color:var(--text-body);">De los bits a los operadores cuánticos y qubits.</span>
+          </div>
+          <div class="type-row">
+            <span class="type-meta">Metadatos / Timer · JetBrains Mono (tabular-nums)</span>
+            <span style="font-family:var(--font-mono);font-size:15px;color:var(--output);">VOL. 01 · STREAM #01 · 05:00</span>
+          </div>
+          <div class="type-row">
+            <span class="type-meta">Notación / Capítulos · Newsreader Italic</span>
+            <span style="font-family:var(--font-math);font-style:italic;font-size:24px;color:var(--text);">0/1 &nbsp;·&nbsp; ℝ &nbsp;·&nbsp; D &nbsp;·&nbsp; ∇ &nbsp;·&nbsp; Ĥ &nbsp;·&nbsp; |ψ⟩</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast">Copiado al portapapeles</div>
+
+  <script src="shared/lens.js"></script>
+  <script>
+    (function () {
+      ViendoOps.createOpticalLens(document.getElementById('heroLens'), {
+        size: 260,
+        mode: 'dark',
+        activeIndex: 1,
+        cycleNodes: true,
+        cycleInterval: 5000,
+        rayCount: 13,
+        animate: true
+      });
+
+      function buildQuery(extra) {
+        var p = new URLSearchParams();
+        p.set('chapter', document.getElementById('cfgChapter').value.trim());
+        p.set('sym', document.getElementById('cfgSym').value);
+        p.set('task', document.getElementById('cfgTask').value.trim());
+        p.set('mode', document.getElementById('cfgMode').value);
+        Object.keys(extra || {}).forEach(function (k) {
+          p.set(k, extra[k]);
+        });
+        return '?' + p.toString();
+      }
+
+      function refreshScenes() {
+        var ep = document.getElementById('cfgEp').value.trim();
+        var mins = document.getElementById('cfgMins').value;
+        var cam = document.getElementById('cfgCam').value;
+        var name = document.getElementById('cfgName').value.trim();
+
+        var qStart = buildQuery({ ep: ep, mins: mins });
+        var qLive  = buildQuery({ cam: cam, name: name });
+        var qBrb   = buildQuery({});
+        var qEnd   = buildQuery({});
+
+        var scenes = [
+          { frame: 'frameStart', urlBox: 'urlStart', open: 'openStart', path: 'scenes/starting-soon.html', q: qStart, previewExtra: '' },
+          { frame: 'frameLive',  urlBox: 'urlLive',  open: 'openLive',  path: 'scenes/live-overlay.html',  q: qLive,  previewExtra: '&preview=1' },
+          { frame: 'frameBrb',   urlBox: 'urlBrb',   open: 'openBrb',   path: 'scenes/intermission.html',  q: qBrb,   previewExtra: '' },
+          { frame: 'frameEnd',   urlBox: 'urlEnd',   open: 'openEnd',   path: 'scenes/ending.html',        q: qEnd,   previewExtra: '' }
+        ];
+
+        scenes.forEach(function (s) {
+          document.getElementById(s.frame).src = s.path + s.q + s.previewExtra;
+          document.getElementById(s.urlBox).textContent = s.path + s.q;
+          document.getElementById(s.open).href = s.path + s.q;
+        });
+      }
+
+      document.getElementById('applyBtn').addEventListener('click', refreshScenes);
+      ['cfgSym', 'cfgCam', 'cfgMode'].forEach(function (id) {
+        document.getElementById(id).addEventListener('change', refreshScenes);
+      });
+
+      document.querySelectorAll('[data-copy]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = document.getElementById(btn.getAttribute('data-copy'));
+          if (!target) return;
+          navigator.clipboard.writeText(target.textContent).then(function () {
+            var t = document.getElementById('toast');
+            t.classList.add('show');
+            setTimeout(function () { t.classList.remove('show'); }, 1800);
+          });
+        });
+      });
+
+      refreshScenes();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <radialGradient id="bgGlow" cx="58%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#ec6b82" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#121315" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="medallion" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#1d2027"/>
+      <stop offset="100%" stop-color="#14161a"/>
+    </radialGradient>
+    <radialGradient id="nodeGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ec6b82" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#ec6b82" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="diskClip">
+      <circle cx="400" cy="400" r="208"/>
+    </clipPath>
+    <filter id="drop" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="24" flood-color="#000000" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+
+  <!-- Dark Editorial Canvas -->
+  <rect width="800" height="800" fill="#121315"/>
+  <rect width="800" height="800" fill="url(#bgGlow)"/>
+
+  <!-- Liquid-Glass Circular Medallion -->
+  <circle cx="400" cy="400" r="308" fill="url(#medallion)" stroke="rgba(255,255,255,0.14)" stroke-width="2.5" filter="url(#drop)"/>
+  <path d="M 162 200 A 306 306 0 0 1 638 200" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+
+  <!-- Dashed Poincaré Disk Horizon -->
+  <circle cx="400" cy="400" r="208" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2.2" stroke-dasharray="9 9"/>
+
+  <!-- Hyperbolic Geodesics inside Disk -->
+  <g clip-path="url(#diskClip)" fill="none">
+    <!-- Faint Structural Arcs -->
+    <g stroke="rgba(255,255,255,0.085)" stroke-width="1.8">
+      <path d="M 205 326 Q 400 370 595 326"/>
+      <path d="M 205 474 Q 400 430 595 474"/>
+      <path d="M 326 205 Q 370 400 326 595"/>
+      <path d="M 474 205 Q 430 400 474 595"/>
+    </g>
+
+    <!-- Signature Crimson Geodesic Bundle converging on D (547, 253) -->
+    <g stroke="#ec6b82" stroke-linecap="round">
+      <path d="M 196 364 Q 388 372 547 253" stroke-width="2.0" opacity="0.34"/>
+      <path d="M 197 392 Q 388 380 547 253" stroke-width="2.3" opacity="0.46"/>
+      <path d="M 201 422 Q 390 388 547 253" stroke-width="2.7" opacity="0.60"/>
+      <path d="M 209 452 Q 394 396 547 253" stroke-width="3.0" opacity="0.74"/>
+      <path d="M 222 482 Q 398 402 547 253" stroke-width="3.3" opacity="0.88"/>
+      <path d="M 239 512 Q 403 408 547 253" stroke-width="3.5" opacity="0.96"/>
+      <path d="M 260 540 Q 408 412 547 253" stroke-width="3.3" opacity="0.90"/>
+      <path d="M 285 563 Q 414 416 547 253" stroke-width="3.0" opacity="0.76"/>
+      <path d="M 314 582 Q 422 420 547 253" stroke-width="2.6" opacity="0.62"/>
+      <path d="M 346 596 Q 430 422 547 253" stroke-width="2.2" opacity="0.46"/>
+      <path d="M 380 605 Q 440 424 547 253" stroke-width="1.9" opacity="0.32"/>
+    </g>
+  </g>
+
+  <!-- 4 Landmark Operator Nodes -->
+  <!-- ℝ Top-Left -->
+  <circle cx="253" cy="253" r="10.5" fill="#17191d" stroke="#cfd1d6" stroke-width="3.2"/>
+  <text x="214" y="218" fill="#9ea3ae" font-family="Newsreader, Georgia, serif" font-size="40" text-anchor="middle" dominant-baseline="central">ℝ</text>
+
+  <!-- D Top-Right (Active Crimson) -->
+  <circle cx="547" cy="253" r="34" fill="url(#nodeGlow)"/>
+  <circle cx="547" cy="253" r="14.5" fill="#ec6b82"/>
+  <text x="588" y="218" fill="#ec6b82" font-family="Newsreader, Georgia, serif" font-weight="600" font-size="40" text-anchor="middle" dominant-baseline="central">D</text>
+
+  <!-- ∇ Bottom-Right -->
+  <circle cx="547" cy="547" r="10.5" fill="#17191d" stroke="#cfd1d6" stroke-width="3.2"/>
+  <text x="588" y="588" fill="#9ea3ae" font-family="Newsreader, Georgia, serif" font-size="40" text-anchor="middle" dominant-baseline="central">∇</text>
+
+  <!-- Ĥ Bottom-Left -->
+  <circle cx="253" cy="547" r="10.5" fill="#17191d" stroke="#cfd1d6" stroke-width="3.2"/>
+  <text x="214" y="588" fill="#9ea3ae" font-family="Newsreader, Georgia, serif" font-size="40" text-anchor="middle" dominant-baseline="central">Ĥ</text>
+</svg>

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1920, initial-scale=1.0">
+  <title>En Vivo Overlay · Viendo Operadores</title>
+  <link rel="stylesheet" href="../shared/tokens.css">
+  <style>
+    /* Transparent canvas for OBS Browser Source layered over screen & camera */
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent !important;
+      overflow: hidden;
+    }
+
+    /* Optional preview checkerboard/dark backdrop ONLY when ?preview=1 */
+    body.preview-mode {
+      background:
+        radial-gradient(circle at 25% 30%, rgba(236, 107, 130, 0.08), transparent 45%),
+        linear-gradient(135deg, #16181d 0%, #0e1013 100%) !important;
+    }
+
+    .overlay-stage {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      background: transparent;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* Top-Left Live Pill */
+    .top-left-hud {
+      position: absolute;
+      top: 26px;
+      left: 30px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 18px 10px 16px;
+      border-radius: var(--r-pill);
+    }
+
+    .live-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--output);
+    }
+
+    .v-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--rule-strong);
+    }
+
+    .book-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+
+    .chapter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 16px 7px 8px;
+      border-radius: var(--r-pill);
+    }
+
+    .chapter-pill .chapter-badge {
+      min-width: 28px;
+      height: 28px;
+      font-size: 15px;
+      border-radius: 999px;
+      padding: 0 8px;
+    }
+
+    .chapter-pill-text {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      color: var(--text-body);
+    }
+
+    /* Top-Right Compact Brand Watermark */
+    .top-right-hud {
+      position: absolute;
+      top: 26px;
+      right: 30px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 16px 7px 10px;
+      border-radius: var(--r-pill);
+    }
+
+    .top-right-hud canvas {
+      width: 28px;
+      height: 28px;
+      display: block;
+    }
+
+    .top-right-url {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      color: var(--text-body);
+    }
+
+    /* Bottom-Left Focus / Now Building Bar */
+    .bottom-left-hud {
+      position: absolute;
+      bottom: 26px;
+      left: 30px;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 11px 20px;
+      border-radius: 16px;
+      max-width: 860px;
+    }
+
+    .aux-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--aux);
+      box-shadow: 0 0 12px rgba(106, 194, 163, 0.55);
+      flex-shrink: 0;
+    }
+
+    .now-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--aux);
+      flex-shrink: 0;
+    }
+
+    .now-task {
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Optional Webcam Cutout Frame (interior is 100% transparent!) */
+    .cam-frame {
+      position: absolute;
+      width: 400px;
+      height: 225px;
+      border-radius: 20px;
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      background: transparent;
+    }
+
+    /* Subtle crimson architectural corner tick on webcam frame */
+    .cam-frame::before {
+      content: "";
+      position: absolute;
+      top: -1.5px;
+      left: 24px;
+      width: 52px;
+      height: 2.5px;
+      border-radius: 999px;
+      background: var(--output);
+      box-shadow: 0 0 12px var(--output-glow);
+    }
+
+    .cam-frame.pos-br { bottom: 26px; right: 30px; }
+    .cam-frame.pos-bl { bottom: 92px; left: 30px; }
+    .cam-frame.pos-tr { top: 86px; right: 30px; }
+    .cam-frame.hidden { display: none; }
+
+    .cam-nameplate {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--r-pill);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .cam-nameplate .brand-dot {
+      width: 6px;
+      height: 6px;
+    }
+
+    /* Preview-only subtle mock desktop guide */
+    .preview-hint {
+      display: none;
+      position: absolute;
+      inset: 96px 120px 110px;
+      border: 1px dashed rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.22);
+      letter-spacing: 0.06em;
+    }
+    body.preview-mode .preview-hint { display: flex; }
+
+    .cam-preview-label {
+      display: none;
+      width: 100%;
+      height: 100%;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.03);
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.35);
+      text-transform: uppercase;
+    }
+    body.preview-mode .cam-preview-label { display: flex; }
+  </style>
+</head>
+<body>
+  <main class="overlay-stage" id="stage">
+    <div class="preview-hint">ÁREA TRANSPARENTE · TU PANTALLA / CÓDIGO / SIMULADOR EN OBS</div>
+
+    <!-- Top-Left Live Status & Chapter -->
+    <div class="top-left-hud" id="topLeftHud">
+      <div class="live-pill liquid-glass-strong">
+        <span class="live-tag">
+          <span class="brand-dot pulse" style="width:7px;height:7px;"></span>
+          EN VIVO
+        </span>
+        <span class="v-sep"></span>
+        <span class="book-title" id="bookTitle">Viendo Operadores</span>
+      </div>
+
+      <div class="chapter-pill liquid-glass" id="chapterPill">
+        <span class="chapter-badge" id="symBadge">ℝ</span>
+        <span class="chapter-pill-text" id="chapterText">Cap. 01 · Operar números</span>
+      </div>
+    </div>
+
+    <!-- Top-Right Mini Optical Lens & Site -->
+    <div class="top-right-hud liquid-glass-strong" id="topRightHud">
+      <canvas id="miniLens" width="28" height="28"></canvas>
+      <span class="top-right-url">labs.gaugelife.me</span>
+    </div>
+
+    <!-- Bottom-Left Current Task Pill -->
+    <div class="bottom-left-hud liquid-glass-strong" id="bottomLeftHud">
+      <span class="aux-dot"></span>
+      <span class="now-label">Ahora</span>
+      <span class="v-sep"></span>
+      <span class="now-task" id="taskText">Construyendo simulador interactivo en Canvas</span>
+    </div>
+
+    <!-- Optional Webcam Bezel (100% transparent inside) -->
+    <div class="cam-frame pos-br" id="camFrame">
+      <div class="cam-preview-label">Webcam 16:9 (400×225)</div>
+      <div class="cam-nameplate liquid-glass-strong" id="camNameplate">
+        <span class="brand-dot"></span>
+        <span id="camName">VOL. 01 · Autor</span>
+      </div>
+    </div>
+  </main>
+
+  <script src="../shared/params.js"></script>
+  <script src="../shared/lens.js"></script>
+  <script>
+    (function () {
+      var params = ViendoOps.getParams();
+      var mode = ViendoOps.applyMode(params);
+      ViendoOps.fitStage(document.getElementById('stage'));
+
+      if (params.getBool('preview', false)) {
+        document.body.classList.add('preview-mode');
+      }
+
+      // Text customization
+      document.getElementById('bookTitle').textContent = params.get('title', 'Viendo Operadores');
+      document.getElementById('symBadge').textContent = params.get('sym', 'ℝ');
+      document.getElementById('chapterText').textContent = params.get('chapter', 'Cap. 01 · Operar números');
+      document.getElementById('taskText').textContent = params.get('task', 'Construyendo simulador interactivo en Canvas');
+      document.getElementById('camName').textContent = params.get('name', 'VOL. 01 · Autor');
+
+      // Visibility toggles
+      if (params.get('top', 'on') === 'off') {
+        document.getElementById('topLeftHud').style.display = 'none';
+      }
+      if (params.get('chapter', 'Cap. 01 · Operar números') === 'off') {
+        document.getElementById('chapterPill').style.display = 'none';
+      }
+      if (params.get('brand', 'on') === 'off') {
+        document.getElementById('topRightHud').style.display = 'none';
+      }
+      if (params.get('bar', 'on') === 'off') {
+        document.getElementById('bottomLeftHud').style.display = 'none';
+      }
+
+      // Webcam frame position: br | bl | tr | off
+      var camPos = params.get('cam', 'br');
+      var camEl = document.getElementById('camFrame');
+      camEl.className = 'cam-frame';
+      if (camPos === 'off' || camPos === 'none') {
+        camEl.classList.add('hidden');
+      } else if (camPos === 'bl') {
+        camEl.classList.add('pos-bl');
+      } else if (camPos === 'tr') {
+        camEl.classList.add('pos-tr');
+      } else {
+        camEl.classList.add('pos-br');
+      }
+
+      if (params.get('name', 'VOL. 01 · Autor') === 'off') {
+        document.getElementById('camNameplate').style.display = 'none';
+      }
+
+      // Mini animated optical lens in top-right badge
+      ViendoOps.createOpticalLens(document.getElementById('miniLens'), {
+        size: 28,
+        mode: mode,
+        activeIndex: params.getNumber('node', 1),
+        showMedallion: true,
+        showLabels: false,
+        rayCount: 7,
+        animate: true,
+        speed: 0.7
+      });
+    })();
+  </script>
+</body>
+</html>
