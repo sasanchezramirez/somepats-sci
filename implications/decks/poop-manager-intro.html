@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="dark" data-palette="graphite">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1920, initial-scale=1.0">
+  <title>Poop Manager · Diapositivas (1 · 1.1 · 1.2 · 1.3)</title>
+  <link rel="stylesheet" href="../../shared/gauge-tokens.css">
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent !important;
+      overflow: hidden;
+    }
+
+    body.preview-mode {
+      background:
+        radial-gradient(circle at 60% 42%, #3a3228 0%, #1d1a16 58%, #0f0e0c 100%) !important;
+    }
+
+    .deck-stage {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      background: transparent;
+      overflow: hidden;
+      --scrim: 0.78;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Smoked-Grafito Backdrop Scrim (appears only when active) */
+    .scrim-layer {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 78% 72% at 50% 48%, rgba(22, 21, 19, calc(var(--scrim) * 0.90)), rgba(14, 13, 11, calc(var(--scrim) * 1.08))),
+        linear-gradient(to right, rgba(234, 228, 217, 0.022) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(234, 228, 217, 0.022) 1px, transparent 1px);
+      background-size: 100% 100%, 96px 96px, 96px 96px;
+      opacity: 0;
+      transition: opacity 0.55s var(--ease);
+      pointer-events: none;
+    }
+
+    [data-mode="light"] .scrim-layer {
+      background:
+        radial-gradient(ellipse 78% 72% at 50% 48%, rgba(246, 243, 236, calc(var(--scrim) * 0.92)), rgba(235, 230, 218, calc(var(--scrim) * 1.06))),
+        linear-gradient(to right, rgba(27, 26, 24, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(27, 26, 24, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 96px 96px, 96px 96px;
+    }
+
+    .deck-stage.is-visible .scrim-layer { opacity: 1; }
+
+    .grain-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.55s ease;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .deck-stage.is-visible .grain-layer { opacity: var(--gl-grain-opacity); }
+
+    /* Minimal Corner Badge in Solo Cámara mode */
+    .cam-only-badge {
+      position: absolute;
+      bottom: 32px;
+      left: 36px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 18px;
+      background: rgba(22, 21, 19, 0.84);
+      border: 1px solid var(--gl-border);
+      border-left: 3px solid var(--gl-accent);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--gl-ink-soft);
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+      z-index: 4;
+    }
+
+    .deck-stage.is-visible .cam-only-badge,
+    .deck-stage.hide-corner .cam-only-badge {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    .cam-only-badge strong {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      color: var(--gl-ink);
+      font-weight: 600;
+    }
+
+    .cam-only-badge .phi { color: var(--gl-accent); }
+
+    /* Architectural Outer Frame */
+    .deck-chrome {
+      position: absolute;
+      inset: 44px 72px;
+      border: 1px solid var(--gl-border);
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.99);
+      transition: opacity 0.50s var(--ease), transform 0.60s var(--ease);
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .deck-stage.is-visible .deck-chrome {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .deck-chrome::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: -1px;
+      width: 64px;
+      height: 3px;
+      background: var(--gl-accent);
+    }
+
+    .deck-chrome::after {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: -1px;
+      width: 3px;
+      height: 40px;
+      background: var(--gl-accent);
+    }
+
+    .chrome-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 36px;
+      border-bottom: 1px solid var(--gl-hairline);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--gl-muted);
+    }
+
+    .chrome-top-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .chrome-top-left .brand {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--gl-ink);
+    }
+
+    .chrome-top-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .slide-code {
+      color: var(--gl-accent);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+
+    .chrome-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 36px;
+      border-top: 1px solid var(--gl-hairline);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--gl-muted);
+    }
+
+    /* Hierarchical breadcrumb strip at bottom */
+    .hierarchy-strip {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    .h-crumb {
+      color: var(--gl-faint);
+      padding-bottom: 3px;
+      border-bottom: 2px solid transparent;
+      transition: color 0.35s ease, border-color 0.35s ease;
+    }
+
+    .h-crumb.done { color: var(--gl-muted); }
+    .h-crumb.active { color: var(--gl-accent); border-bottom-color: var(--gl-accent); }
+
+    /* Slides Viewport */
+    .slides-viewport {
+      position: absolute;
+      inset: 112px 116px 104px;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(16px);
+      transition: opacity 0.48s var(--ease), transform 0.58s var(--ease), visibility 0s linear 0.48s;
+    }
+
+    .deck-stage.is-visible .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      transition: opacity 0.55s var(--ease) 0.08s, transform 0.65s var(--ease) 0.08s, visibility 0s;
+    }
+
+    .mg {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.65s var(--ease), transform 0.72s var(--ease);
+    }
+
+    .deck-stage.is-visible .slide.active .mg {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .deck-stage.is-visible .slide.active .mg.d1 { transition-delay: 0.10s; }
+    .deck-stage.is-visible .slide.active .mg.d2 { transition-delay: 0.24s; }
+    .deck-stage.is-visible .slide.active .mg.d3 { transition-delay: 0.40s; }
+    .deck-stage.is-visible .slide.active .mg.d4 { transition-delay: 0.56s; }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gl-accent);
+      margin-bottom: 16px;
+    }
+
+    .h-display {
+      font-family: var(--font-serif);
+      font-size: 64px;
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--gl-ink);
+    }
+
+    .h-sub {
+      font-family: var(--font-serif);
+      font-size: 32px;
+      font-weight: 400;
+      line-height: 1.3;
+      color: var(--gl-muted);
+      margin-top: 10px;
+    }
+
+    /* ======================================================================
+       SLIDE 1 — 1 · LA ESTRATEGIA (SOLO TÍTULOS, SIN SPOILERS DE SOLUCIÓN)
+       ====================================================================== */
+    .strat-grid {
+      display: grid;
+      grid-template-columns: 1fr 56px 1fr 56px 1fr;
+      align-items: center;
+      margin-top: 56px;
+    }
+
+    .strat-card {
+      padding: 52px 38px;
+      background: rgba(31, 29, 26, 0.86);
+      border: 1px solid var(--gl-border);
+      border-top: 3px solid var(--gl-accent);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .strat-num {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      letter-spacing: 0.14em;
+      color: var(--gl-accent);
+    }
+
+    .strat-title {
+      font-family: var(--font-serif);
+      font-size: 56px;
+      font-weight: 600;
+      color: var(--gl-ink);
+      letter-spacing: -0.015em;
+    }
+
+    .strat-arrow {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 30px;
+      color: var(--gl-muted);
+    }
+
+    /* ======================================================================
+       SLIDE 2 — 1.1 · DETECTAR (DIAGRAMA FÍSICO MINIMALISTA Y LENTO)
+       ====================================================================== */
+    .s11-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .s11-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 40px;
+    }
+
+    .s11-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 22px;
+      border: 1px solid var(--gl-border);
+      background: rgba(31, 29, 26, 0.88);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      color: var(--gl-ink-soft);
+      transition: border-color 0.4s ease, color 0.4s ease, background 0.4s ease;
+    }
+
+    .s11-status-pill.obstructed {
+      border-color: var(--gl-accent);
+      background: var(--gl-accent-soft);
+      color: var(--gl-accent);
+    }
+
+    .s11-canvas-box {
+      background: rgba(22, 21, 19, 0.90);
+      border: 1px solid var(--gl-border);
+      padding: 28px 32px 22px;
+    }
+
+    .s11-canvas-box canvas {
+      width: 100%;
+      height: 360px;
+      display: block;
+    }
+
+    .s11-footer-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--gl-border);
+      border: 1px solid var(--gl-border);
+      margin-top: 20px;
+    }
+
+    .s11-metric {
+      background: var(--gl-bg);
+      padding: 16px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .s11-metric span {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.09em;
+      color: var(--gl-muted);
+      text-transform: uppercase;
+    }
+
+    .s11-metric strong {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--gl-ink);
+    }
+
+    /* ======================================================================
+       SLIDE 3 — 1.2 · IDENTIFICAR (100% MANUAL POR SWITCH DEL PRESENTADOR)
+       ====================================================================== */
+    .fsm-wrap {
+      margin-top: 34px;
+      padding: 36px 40px;
+      background: rgba(22, 21, 19, 0.92);
+      border: 1px solid var(--gl-border);
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .fsm-top {
+      display: grid;
+      grid-template-columns: 1fr 290px 1fr;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .fsm-node {
+      padding: 32px 28px;
+      border: 1px solid var(--gl-border);
+      background: var(--gl-surface);
+      opacity: 0.55;
+      transition: all 0.45s var(--ease);
+    }
+
+    .fsm-node.lit {
+      opacity: 1;
+      border-color: var(--gl-accent);
+      background: var(--gl-accent-soft);
+      box-shadow: 0 0 36px rgba(201, 158, 103, 0.12);
+    }
+
+    .fsm-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      color: var(--gl-muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .fsm-node.lit .fsm-tag { color: var(--gl-accent); }
+
+    .fsm-name {
+      font-family: var(--font-serif);
+      font-size: 40px;
+      font-weight: 600;
+      color: var(--gl-ink);
+      margin-bottom: 8px;
+    }
+
+    .fsm-cond {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--gl-ink-soft);
+    }
+
+    .fsm-mid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: center;
+    }
+
+    .fsm-edge {
+      padding: 11px 14px;
+      border: 1px solid var(--gl-border);
+      background: var(--gl-bg);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--gl-muted);
+      transition: all 0.4s var(--ease);
+    }
+
+    .fsm-edge.on-brass {
+      border-color: var(--gl-accent);
+      background: var(--gl-accent);
+      color: var(--gl-accent-contrast);
+      font-weight: 600;
+    }
+
+    .fsm-edge.on-ok {
+      border-color: var(--gl-ok);
+      background: var(--gl-ok-soft);
+      color: var(--gl-ok);
+      font-weight: 600;
+    }
+
+    .id-bottom {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 18px;
+    }
+
+    .id-box {
+      padding: 20px 24px;
+      background: var(--gl-bg-deep);
+      border: 1px solid var(--gl-border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      opacity: 0.52;
+      transition: all 0.4s var(--ease);
+    }
+
+    .id-box.lit-main {
+      opacity: 1;
+      border-color: var(--gl-border);
+      border-left: 3px solid var(--gl-accent);
+    }
+
+    .id-box.lit-urine {
+      opacity: 1;
+      border-color: var(--gl-ok);
+      background: var(--gl-ok-soft);
+    }
+
+    .id-box.lit-feces {
+      opacity: 1;
+      border-color: var(--gl-accent);
+      background: var(--gl-accent-soft);
+    }
+
+    .id-kicker {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.09em;
+      color: var(--gl-muted);
+    }
+
+    .id-val {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--gl-ink);
+    }
+
+    .id-sub {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--gl-accent);
+    }
+
+    /* ======================================================================
+       SLIDE 4 — 1.3 · CONTAR (100% MANUAL POR ETAPA DEL PIPELINE SERVERLESS)
+       ====================================================================== */
+    .pipe-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+      margin-top: 32px;
+    }
+
+    .pipe-card {
+      padding: 24px 20px;
+      background: rgba(31, 29, 26, 0.85);
+      border: 1px solid var(--gl-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      opacity: 0.48;
+      transform: translateY(0);
+      transition: all 0.45s var(--ease);
+    }
+
+    .pipe-card.done {
+      opacity: 0.82;
+      border-top: 2px solid rgba(201, 158, 103, 0.55);
+    }
+
+    .pipe-card.active {
+      opacity: 1;
+      border-color: var(--gl-accent);
+      border-top: 3px solid var(--gl-accent);
+      background: var(--gl-accent-soft);
+      transform: translateY(-4px);
+    }
+
+    .pipe-idx {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.1em;
+      color: var(--gl-accent);
+    }
+
+    .pipe-title {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--gl-ink);
+    }
+
+    .pipe-short {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--gl-muted);
+      line-height: 1.45;
+    }
+
+    /* Focused Detail Drawer for Active Stage */
+    .stage-detail {
+      margin-top: 28px;
+      padding: 32px 36px;
+      background: rgba(22, 21, 19, 0.92);
+      border: 1px solid var(--gl-border);
+      border-left: 4px solid var(--gl-accent);
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 40px;
+      align-items: center;
+      min-height: 220px;
+    }
+
+    .detail-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      color: var(--gl-accent);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .detail-title {
+      font-family: var(--font-serif);
+      font-size: 36px;
+      font-weight: 600;
+      color: var(--gl-ink);
+      margin-bottom: 10px;
+    }
+
+    .detail-body {
+      font-size: 19px;
+      line-height: 1.55;
+      color: var(--gl-ink-soft);
+    }
+
+    .detail-code {
+      padding: 22px 24px;
+      background: var(--gl-bg-deep);
+      border: 1px solid var(--gl-hairline);
+      font-family: var(--font-mono);
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--gl-ink-soft);
+      white-space: pre-wrap;
+    }
+
+    .detail-code strong { color: var(--gl-accent); font-weight: 500; }
+  </style>
+</head>
+<body>
+  <main class="deck-stage" id="stage">
+    <div class="scrim-layer"></div>
+    <div class="grain-layer"></div>
+
+    <!-- Discreet Badge in Solo Cámara mode -->
+    <div class="cam-only-badge" id="camOnlyBadge">
+      <span class="gl-pulse-dot live" style="width:7px;height:7px;"></span>
+      <span class="phi">φ₁</span>
+      <strong>Poop Manager</strong>
+      <span>· gaugelife.me</span>
+    </div>
+
+    <!-- Architectural Frame Chrome -->
+    <div class="deck-chrome">
+      <div class="chrome-top">
+        <div class="chrome-top-left">
+          <span class="brand">Gauge Life</span>
+          <span>·</span>
+          <span>φ₁ · POOP MANAGER</span>
+        </div>
+        <div class="chrome-top-right">
+          <span id="chromeSection">1 · LA ESTRATEGIA</span>
+          <span class="slide-code" id="slideCode">1</span>
+        </div>
+      </div>
+
+      <div class="chrome-bottom">
+        <span>chaplin-poop-manager-serverless</span>
+        <div class="hierarchy-strip" id="hierarchyStrip">
+          <span class="h-crumb" data-c="1">1 · Estrategia</span>
+          <span class="h-crumb" data-c="2">1.1 · Detectar</span>
+          <span class="h-crumb" data-c="3">1.2 · Identificar</span>
+          <span class="h-crumb" data-c="4">1.3 · Contar</span>
+        </div>
+        <span>ESP32 · AWS SAM · DynamoDB · Telegram · Bedrock</span>
+      </div>
+    </div>
+
+    <div class="slides-viewport">
+
+      <!-- ================================================================
+           SLIDE 1 — 1 · LA ESTRATEGIA (SOLO LOS 3 TÍTULOS)
+           ================================================================ -->
+      <section class="slide" data-slide="1" data-code="1" data-section="1 · LA ESTRATEGIA">
+        <div>
+          <div class="kicker mg d1">1 · LA ESTRATEGIA</div>
+          <h1 class="h-display mg d2">Reducirme como observador</h1>
+          <p class="h-sub mg d3">Las tres operaciones mínimas que haría estando pendiente frente al arenero:</p>
+
+          <div class="strat-grid">
+            <div class="strat-card mg d2">
+              <span class="strat-num">1.1</span>
+              <div class="strat-title">Detectar</div>
+            </div>
+            <div class="strat-arrow mg d3">→</div>
+            <div class="strat-card mg d3">
+              <span class="strat-num">1.2</span>
+              <div class="strat-title">Identificar</div>
+            </div>
+            <div class="strat-arrow mg d4">→</div>
+            <div class="strat-card mg d4">
+              <span class="strat-num">1.3</span>
+              <div class="strat-title">Contar</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 2 — 1.1 · DETECTAR (FÍSICA LIMPIA, LENTA Y CONTROLADA)
+           ================================================================ -->
+      <section class="slide" data-slide="2" data-code="1.1" data-section="1.1 · DETECTAR">
+        <div class="s11-layout">
+          <div class="s11-header">
+            <div>
+              <div class="kicker mg d1">1.1 · DETECTAR · ANÁLOGO DEL OJO</div>
+              <h2 class="h-display mg d2" style="font-size:58px;">Tiempo de retorno de una onda</h2>
+              <p class="h-sub mg d3" style="font-size:27px;">Sin cámaras ni visión artificial: interrumpir el estado vacío de la caja.</p>
+            </div>
+            <div class="s11-status-pill mg d3" id="detectPill">
+              <span class="gl-pulse-dot" id="detectDot"></span>
+              <span id="detectPillText">ESTADO: CAJA VACÍA · 48 cm</span>
+            </div>
+          </div>
+
+          <div class="s11-canvas-box mg d3">
+            <canvas id="sonarCanvas" width="1520" height="360"></canvas>
+            <div class="s11-footer-row">
+              <div class="s11-metric">
+                <span>Sensor &amp; Muestreo</span>
+                <strong>ESP32 · HC-SR04 · cada 2 s</strong>
+              </div>
+              <div class="s11-metric">
+                <span>Fórmula física</span>
+                <strong>d = (Δt · 0.034 cm/μs) / 2</strong>
+              </div>
+              <div class="s11-metric">
+                <span>Criterio de presencia</span>
+                <strong id="detectMetricVal" style="color:var(--gl-accent);">1 cm &lt; d &lt; 30 cm</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 3 — 1.2 · IDENTIFICAR (CONTROL MANUAL DE ESTADOS)
+           ================================================================ -->
+      <section class="slide" data-slide="3" data-code="1.2" data-section="1.2 · IDENTIFICAR">
+        <div>
+          <div class="kicker mg d1">1.2 · IDENTIFICAR · TRANSICIONES Y CLASIFICACIÓN</div>
+          <h2 class="h-display mg d2" style="font-size:56px;">Distinguir entrada, duración y salida</h2>
+          <p class="h-sub mg d3" style="font-size:27px;">El firmware mide permanencia con debounce; la Lambda clasifica el tipo de visita.</p>
+
+          <div class="fsm-wrap mg d3">
+            <div class="fsm-top">
+              <div class="fsm-node" id="fsmAbsent">
+                <span class="fsm-tag">ESTADO A</span>
+                <div class="fsm-name">No presente</div>
+                <div class="fsm-cond">d ≥ 30 cm · esperando obstrucción</div>
+              </div>
+
+              <div class="fsm-mid">
+                <div class="fsm-edge" id="edgeEnter">ENTRADA → guarda timeEntered</div>
+                <div class="fsm-edge" id="edgeStay">↻ Permanencia (LED Pin 2 ON)</div>
+                <div class="fsm-edge" id="edgeExit">← SALIDA (5 lecturas vacías = 10 s)</div>
+              </div>
+
+              <div class="fsm-node" id="fsmPresent">
+                <span class="fsm-tag">ESTADO B</span>
+                <div class="fsm-name">Presente</div>
+                <div class="fsm-cond">1 &lt; d &lt; 30 cm · tolera movimiento</div>
+              </div>
+            </div>
+
+            <div class="id-bottom">
+              <div class="id-box lit-main">
+                <span class="id-kicker">EVENTO ACTUAL</span>
+                <div class="id-val" id="idEventTitle">Caja vacía</div>
+                <div class="id-sub" id="idEventSub">Filtro ESP32: solo envía si duration &gt; 10 s</div>
+              </div>
+
+              <div class="id-box" id="boxUrine">
+                <span class="id-kicker">LAMBDA · CLASIFICACIÓN A</span>
+                <div class="id-val">Orina</div>
+                <div class="id-sub">duration_seconds &lt; 60 s</div>
+              </div>
+
+              <div class="id-box" id="boxFeces">
+                <span class="id-kicker">LAMBDA · CLASIFICACIÓN B</span>
+                <div class="id-val">Popó</div>
+                <div class="id-sub">duration_seconds ≥ 60 s</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 4 — 1.3 · CONTAR (CONTROL MANUAL PASO A PASO)
+           ================================================================ -->
+      <section class="slide" data-slide="4" data-code="1.3" data-section="1.3 · CONTAR">
+        <div>
+          <div class="kicker mg d1">1.3 · CONTAR · ARQUITECTURA SERVERLESS</div>
+          <h2 class="h-display mg d2" style="font-size:56px;">Registro persistente, alertas y consulta</h2>
+
+          <div class="pipe-grid mg d2">
+            <div class="pipe-card" data-p="1">
+              <span class="pipe-idx">1.3.1 · EDGE</span>
+              <div class="pipe-title">ESP32</div>
+              <div class="pipe-short">Envía evento HTTPS + LED local 7/7</div>
+            </div>
+            <div class="pipe-card" data-p="2">
+              <span class="pipe-idx">1.3.2 · ENTRADA</span>
+              <div class="pipe-title">API Gateway</div>
+              <div class="pipe-short">HTTP API · POST /ingest</div>
+            </div>
+            <div class="pipe-card" data-p="3">
+              <span class="pipe-idx">1.3.3 · PROCESO</span>
+              <div class="pipe-title">Lambda</div>
+              <div class="pipe-short">Valida, clasifica y notifica</div>
+            </div>
+            <div class="pipe-card" data-p="4">
+              <span class="pipe-idx">1.3.4 · MEMORIA</span>
+              <div class="pipe-title">DynamoDB</div>
+              <div class="pipe-short">ChaplinEvents · Pay-per-request</div>
+            </div>
+            <div class="pipe-card" data-p="5">
+              <span class="pipe-idx">1.3.5 · CONSULTA</span>
+              <div class="pipe-title">Telegram + IA</div>
+              <div class="pipe-short">Alertas + Claude 3 Haiku</div>
+            </div>
+          </div>
+
+          <div class="stage-detail mg d3">
+            <div>
+              <div class="detail-kicker" id="cntKicker">1.3.1 · DISPOSITIVO EN EL ARENERO</div>
+              <div class="detail-title" id="cntTitle">ESP32 · Envío y LED físico</div>
+              <p class="detail-body" id="cntBody">
+                Al confirmar la salida (duración &gt; 10 s), el ESP32 envía el timestamp NTP y los segundos de permanencia a AWS. Además lleva un contador local que enciende el LED (Pin 26) al llegar a 7 usos.
+              </p>
+            </div>
+            <div class="detail-code" id="cntCode"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="../../shared/params.js"></script>
+  <script>
+    (function () {
+      var TOTAL_SLIDES = 4;
+      var DECK_ID = 'poop-manager';
+      var params = ViendoOps.getParams();
+      var mode = ViendoOps.applyMode(params);
+      var stage = document.getElementById('stage');
+      ViendoOps.fitStage(stage);
+
+      if (params.getBool('preview', false)) {
+        document.body.classList.add('preview-mode');
+      }
+
+      var state = {
+        visible: params.getBool('show', false),
+        slide: Math.max(1, Math.min(TOTAL_SLIDES, params.getNumber('slide', 1))),
+        detectObstructed: params.getBool('obstructed', false),
+        identifyStep: params.get('idstep', 'absent'), // absent | enter | urine | feces | exit
+        countStep: Math.max(1, Math.min(5, params.getNumber('cstep', 1))),
+        scrim: params.getNumber('scrim', 0.78),
+        showCornerBadge: params.getBool('badge', true),
+        mode: mode
+      };
+
+      var COUNT_DETAILS = {
+        1: {
+          kicker: '1.3.1 · DISPOSITIVO EN EL ARENERO',
+          title: 'ESP32 · Envío seguro y contador local',
+          body: 'Cuando termina una visita válida (> 10 s), el ESP32 envía el timestamp UTC (NTP) y la duración a la nube. En paralelo mantiene un contador local que enciende el LED de limpieza (Pin 26) al llegar a 7 visitas.',
+          code: 'POST /ingest\nx-api-key: <API_KEY>\n\n{\n  "pet_id": "chaplin",\n  "duration_seconds": 75,\n  "timestamp": 1766694120\n}'
+        },
+        2: {
+          kicker: '1.3.2 · PUERTA DE ENTRADA SERVERLESS',
+          title: 'Amazon API Gateway (HTTP API)',
+          body: 'Expone dos rutas ligeras definidas como infraestructura en código (AWS SAM en template.yaml): una para recibir al ESP32 y otra como webhook bidireccional para Telegram, sin mantener ningún servidor 24/7.',
+          code: 'ChaplinHttpApi (AWS SAM)\n\n• POST /ingest            → IngestionFunction\n• POST /telegram-webhook  → TelegramWebhookFunction'
+        },
+        3: {
+          kicker: '1.3.3 · LÓGICA DE INGESTA (PYTHON 3.12)',
+          title: 'Lambda · Validación, clasificación y aviso',
+          body: 'Verifica la cabecera x-api-key, clasifica el evento según duración (< 60 s orina, ≥ 60 s popó), lo guarda en DynamoDB y dispara de inmediato una notificación a Telegram.',
+          code: 'estimated_type = (\n  "urine" if duration_seconds < 60\n  else "feces"\n)\n\n# Guarda en DynamoDB + envía alerta Telegram'
+        },
+        4: {
+          kicker: '1.3.4 · MEMORIA PERSISTENTE',
+          title: 'Amazon DynamoDB (ChaplinEvents)',
+          body: 'Tabla serverless en modo pago por petición (PAY_PER_REQUEST) particionada por pet_id y ordenada por timestamp. Almacena tanto las visitas del sensor como cada registro manual de limpieza.',
+          code: 'Tabla: ChaplinEvents\nPK: pet_id ("chaplin") · SK: timestamp (UTC)\n\nAtributos:\n• duration_seconds\n• estimated_type ("urine" | "feces" | "limpieza_arenero")'
+        },
+        5: {
+          kicker: '1.3.5 · ALERTAS Y ASISTENTE CON IA',
+          title: 'Telegram Bot + Amazon Bedrock (Claude 3 Haiku)',
+          body: 'Recibes alertas instantáneas en tu chat, registras limpiezas con /arena_limpia y puedes hacer preguntas en lenguaje natural: la Lambda consulta los últimos 7 días en DynamoDB (UTC-5) y Claude 3 Haiku responde con los datos reales.',
+          code: 'Alerta: "¡Alerta Arenero! Chaplin · 75 s"\nComando: /arena_limpia\n\nPregunta: "¿A qué hora promedio hizo\n           digestión si comió a las 2pm?"\n→ Bedrock (Claude 3 Haiku · 7 días)'
+        }
+      };
+
+      function renderIdentify() {
+        var step = state.identifyStep || 'absent';
+        var nAbs = document.getElementById('fsmAbsent');
+        var nPre = document.getElementById('fsmPresent');
+        var eEnt = document.getElementById('edgeEnter');
+        var eSty = document.getElementById('edgeStay');
+        var eExt = document.getElementById('edgeExit');
+        var bUri = document.getElementById('boxUrine');
+        var bFec = document.getElementById('boxFeces');
+        var evTitle = document.getElementById('idEventTitle');
+        var evSub = document.getElementById('idEventSub');
+
+        nAbs.classList.remove('lit');
+        nPre.classList.remove('lit');
+        eEnt.className = 'fsm-edge';
+        eSty.className = 'fsm-edge';
+        eExt.className = 'fsm-edge';
+        bUri.className = 'id-box';
+        bFec.className = 'id-box';
+
+        if (step === 'absent') {
+          nAbs.classList.add('lit');
+          evTitle.textContent = 'No presente';
+          evSub.textContent = 'Caja vacía (d ≥ 30 cm) · esperando entrada';
+        } else if (step === 'enter') {
+          nPre.classList.add('lit');
+          eEnt.classList.add('on-brass');
+          evTitle.textContent = 'Entrada detectada';
+          evSub.textContent = 'Guarda timeEntered (UTC) · LED Pin 2 encendido';
+        } else if (step === 'urine') {
+          nPre.classList.add('lit');
+          eSty.classList.add('on-ok');
+          bUri.classList.add('lit-urine');
+          evTitle.textContent = 'Permanencia corta (< 60 s)';
+          evSub.textContent = 'Sin doble conteo · Lambda clasifica como Orina';
+        } else if (step === 'feces') {
+          nPre.classList.add('lit');
+          eSty.classList.add('on-brass');
+          bFec.classList.add('lit-feces');
+          evTitle.textContent = 'Permanencia larga (≥ 60 s)';
+          evSub.textContent = 'Sin doble conteo · Lambda clasifica como Popó';
+        } else if (step === 'exit') {
+          nAbs.classList.add('lit');
+          eExt.classList.add('on-ok');
+          evTitle.textContent = 'Salida confirmada (10 s)';
+          evSub.textContent = '5 lecturas vacías → si duration > 10 s envía POST /ingest';
+        }
+      }
+
+      function renderCount() {
+        var step = state.countStep;
+        document.querySelectorAll('.pipe-card').forEach(function (el) {
+          var p = Number(el.getAttribute('data-p'));
+          el.className = 'pipe-card' + (p < step ? ' done' : (p === step ? ' active' : ''));
+        });
+        var d = COUNT_DETAILS[step] || COUNT_DETAILS[1];
+        document.getElementById('cntKicker').textContent = d.kicker;
+        document.getElementById('cntTitle').textContent = d.title;
+        document.getElementById('cntBody').textContent = d.body;
+        document.getElementById('cntCode').textContent = d.code;
+      }
+
+      function renderDetectPill() {
+        var pill = document.getElementById('detectPill');
+        var dot = document.getElementById('detectDot');
+        var txt = document.getElementById('detectPillText');
+        if (state.detectObstructed) {
+          pill.classList.add('obstructed');
+          dot.className = 'gl-pulse-dot live';
+          txt.textContent = 'ESTADO: OBSTRUCCIÓN · 18.0 cm (< 30 cm)';
+        } else {
+          pill.classList.remove('obstructed');
+          dot.className = 'gl-pulse-dot';
+          txt.textContent = 'ESTADO: CAJA VACÍA · 48.0 cm';
+        }
+      }
+
+      function applyState(next) {
+        if (typeof next.visible === 'boolean') state.visible = next.visible;
+        if (typeof next.slide === 'number') state.slide = Math.max(1, Math.min(TOTAL_SLIDES, Math.round(next.slide)));
+        if (typeof next.detectObstructed === 'boolean') state.detectObstructed = next.detectObstructed;
+        if (typeof next.identifyStep === 'string') state.identifyStep = next.identifyStep;
+        if (typeof next.countStep === 'number') state.countStep = Math.max(1, Math.min(5, Math.round(next.countStep)));
+        if (typeof next.scrim === 'number') state.scrim = next.scrim;
+        if (typeof next.showCornerBadge === 'boolean') state.showCornerBadge = next.showCornerBadge;
+        if (next.mode === 'light' || next.mode === 'dark') {
+          state.mode = next.mode;
+          document.documentElement.setAttribute('data-mode', next.mode);
+          document.documentElement.setAttribute('data-palette', next.mode === 'light' ? 'papel' : 'graphite');
+        }
+
+        stage.style.setProperty('--scrim', String(state.scrim));
+        stage.classList.toggle('is-visible', state.visible);
+        stage.classList.toggle('hide-corner', !state.showCornerBadge);
+
+        var activeCode = '1';
+        var activeSection = '';
+        document.querySelectorAll('.slide').forEach(function (el) {
+          var idx = Number(el.getAttribute('data-slide'));
+          var isAct = idx === state.slide;
+          el.classList.toggle('active', isAct);
+          if (isAct) {
+            activeCode = el.getAttribute('data-code') || String(idx);
+            activeSection = el.getAttribute('data-section') || '';
+          }
+        });
+
+        document.getElementById('chromeSection').textContent = activeSection;
+        document.getElementById('slideCode').textContent = activeCode;
+
+        document.querySelectorAll('.h-crumb').forEach(function (el) {
+          var c = Number(el.getAttribute('data-c'));
+          el.className = 'h-crumb' + (c < state.slide ? ' done' : (c === state.slide ? ' active' : ''));
+        });
+
+        renderDetectPill();
+        renderIdentify();
+        renderCount();
+      }
+
+      function pushPatch(patch) {
+        applyState(patch);
+        if (window.location.protocol.indexOf('http') === 0) {
+          fetch('/api/deck/state?deck=' + DECK_ID, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(patch)
+          }).catch(function () {});
+        }
+      }
+
+      if (window.location.protocol.indexOf('http') === 0 && !params.getBool('static', false)) {
+        try {
+          var es = new EventSource('/api/deck/events?deck=' + DECK_ID);
+          es.onmessage = function (ev) {
+            try {
+              var remote = JSON.parse(ev.data);
+              if (!params.get('slide', '') && !params.get('show', '')) {
+                applyState(remote);
+              } else {
+                es.onmessage = function (ev2) {
+                  try { applyState(JSON.parse(ev2.data)); } catch (e) {}
+                };
+              }
+            } catch (e) {}
+          };
+        } catch (e) {}
+      }
+
+      // Keyboard fallback inside OBS Interact
+      window.addEventListener('keydown', function (e) {
+        if (e.key === ' ' || e.key === 'h' || e.key === 'H') {
+          e.preventDefault();
+          pushPatch({ visible: !state.visible });
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          if (!state.visible) pushPatch({ visible: true });
+          else pushPatch({ visible: true, slide: Math.min(TOTAL_SLIDES, state.slide + 1) });
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          pushPatch({ visible: true, slide: Math.max(1, state.slide - 1) });
+        } else if (e.key === '0' || e.key === 'Escape') {
+          pushPatch({ visible: false });
+        } else if (e.key >= '1' && e.key <= '4') {
+          pushPatch({ visible: true, slide: Number(e.key) });
+        }
+      });
+
+      /* ====================================================================
+         1.1 DETECTAR — CLEAN SWISS-EDITORIAL ACOUSTIC WAVE DIAGRAM (SLOW!)
+         Zero cartoonish art; crisp ruler, transducer, smooth obstruction plane,
+         and one deliberate, serene traveling pulse + echo reflection.
+         ==================================================================== */
+      var sonarCanvas = document.getElementById('sonarCanvas');
+      var sctx = sonarCanvas.getContext('2d');
+      var obLerp = state.detectObstructed ? 1 : 0; // smooth interpolation for obstruction plane
+
+      function drawSonar(now) {
+        var w = 1520, h = 360;
+        sctx.clearRect(0, 0, w, h);
+
+        // Smoothly ease obstruction plane in/out ONLY when Santiago toggles it
+        var targetOb = state.detectObstructed ? 1 : 0;
+        obLerp += (targetOb - obLerp) * 0.08;
+
+        var isLight = state.mode === 'light';
+        var ink = isLight ? '#1b1a18' : '#eae4d9';
+        var muted = isLight ? '#625d55' : '#9a9285';
+        var faint = isLight ? 'rgba(27,26,24,0.14)' : 'rgba(234,228,217,0.12)';
+        var border = isLight ? '#d7d1c4' : '#33302b';
+        var accent = isLight ? '#8c4f2b' : '#c99e67';
+
+        var leftX = 148;
+        var rightX = 1380;
+        var spanFull = rightX - leftX; // represents 50 cm
+        var axisY = 176;
+        var topY = 58;
+        var botY = 278;
+
+        function cmToX(cm) {
+          return leftX + (cm / 50) * spanFull;
+        }
+
+        // 1. Subtle architectural ruler & cm scale (0..50 cm)
+        sctx.strokeStyle = border;
+        sctx.lineWidth = 1.5;
+        sctx.beginPath();
+        sctx.moveTo(leftX, botY);
+        sctx.lineTo(rightX, botY);
+        sctx.stroke();
+
+        sctx.font = '400 13px "JetBrains Mono", monospace';
+        sctx.textAlign = 'center';
+        for (var cm = 0; cm <= 50; cm += 5) {
+          var rx = cmToX(cm);
+          var major = cm % 10 === 0;
+          sctx.strokeStyle = major ? muted : faint;
+          sctx.lineWidth = major ? 1.4 : 1;
+          sctx.beginPath();
+          sctx.moveTo(rx, botY);
+          sctx.lineTo(rx, botY + (major ? 12 : 6));
+          sctx.stroke();
+
+          if (major) {
+            sctx.fillStyle = (cm === 30) ? accent : muted;
+            sctx.fillText(cm + ' cm', rx, botY + 32);
+          }
+        }
+        sctx.textAlign = 'left';
+
+        // Faint horizontal acoustic propagation axis
+        sctx.save();
+        sctx.strokeStyle = faint;
+        sctx.setLineDash([4, 6]);
+        sctx.lineWidth = 1;
+        sctx.beginPath();
+        sctx.moveTo(leftX + 18, axisY);
+        sctx.lineTo(rightX, axisY);
+        sctx.stroke();
+        sctx.restore();
+
+        // 2. 30 cm Threshold Plane (delicate brass vertical hairline)
+        var threshX = cmToX(30);
+        sctx.save();
+        sctx.strokeStyle = accent;
+        sctx.globalAlpha = 0.45;
+        sctx.setLineDash([5, 6]);
+        sctx.lineWidth = 1.5;
+        sctx.beginPath();
+        sctx.moveTo(threshX, topY);
+        sctx.lineTo(threshX, botY);
+        sctx.stroke();
+        sctx.restore();
+
+        sctx.font = '500 12px "JetBrains Mono", monospace';
+        sctx.fillStyle = accent;
+        sctx.textAlign = 'center';
+        sctx.fillText('UMBRAL · 30 cm', threshX, topY - 12);
+
+        // 3. Far Wall of the Box (48 cm)
+        var wallX = cmToX(48);
+        sctx.strokeStyle = border;
+        sctx.lineWidth = 3;
+        sctx.beginPath();
+        sctx.moveTo(wallX, topY + 12);
+        sctx.lineTo(wallX, botY);
+        sctx.stroke();
+
+        // Subtle architectural hatching behind far wall
+        sctx.strokeStyle = faint;
+        sctx.lineWidth = 1;
+        for (var hy = topY + 20; hy < botY - 4; hy += 14) {
+          sctx.beginPath();
+          sctx.moveTo(wallX + 2, hy);
+          sctx.lineTo(wallX + 12, hy - 8);
+          sctx.stroke();
+        }
+        sctx.fillStyle = muted;
+        sctx.fillText('PARED CAJA (48 cm)', wallX - 18, topY - 12);
+
+        // 4. Left Emitter / Sensor (minimalist instrument glyph)
+        sctx.fillStyle = isLight ? '#efece3' : '#1f1d1a';
+        sctx.strokeStyle = accent;
+        sctx.lineWidth = 1.8;
+        sctx.fillRect(leftX - 24, axisY - 40, 24, 80);
+        sctx.strokeRect(leftX - 24, axisY - 40, 24, 80);
+
+        sctx.fillStyle = accent;
+        sctx.fillRect(leftX, axisY - 18, 5, 36);
+
+        sctx.textAlign = 'right';
+        sctx.font = '600 13px "JetBrains Mono", monospace';
+        sctx.fillStyle = ink;
+        sctx.fillText('HC-SR04', leftX - 38, axisY - 6);
+        sctx.font = '400 12px "JetBrains Mono", monospace';
+        sctx.fillStyle = muted;
+        sctx.fillText('ESP32', leftX - 38, axisY + 14);
+        sctx.textAlign = 'left';
+
+        // 5. Minimalist Obstruction Plane at 18 cm (slides cleanly in when toggled!)
+        var obX = cmToX(18);
+        if (obLerp > 0.01) {
+          sctx.save();
+          sctx.globalAlpha = obLerp;
+          var slideOffset = (1 - obLerp) * -28;
+          var planeTop = topY + 22 + slideOffset;
+          var planeH = botY - (topY + 22);
+
+          // Clean translucent architectural volume block (no clipart!)
+          sctx.fillStyle = isLight ? 'rgba(140, 79, 43, 0.10)' : 'rgba(201, 158, 103, 0.10)';
+          sctx.fillRect(obX, planeTop, 118, planeH);
+
+          // Crisp front reflection edge in brass
+          sctx.strokeStyle = accent;
+          sctx.lineWidth = 2.5;
+          sctx.beginPath();
+          sctx.moveTo(obX, planeTop);
+          sctx.lineTo(obX, planeTop + planeH);
+          sctx.stroke();
+
+          sctx.strokeStyle = isLight ? 'rgba(140, 79, 43, 0.32)' : 'rgba(201, 158, 103, 0.30)';
+          sctx.lineWidth = 1;
+          sctx.strokeRect(obX, planeTop, 118, planeH);
+
+          sctx.font = 'italic 500 20px "Iowan Old Style", "Newsreader", Georgia, serif';
+          sctx.fillStyle = ink;
+          sctx.textAlign = 'center';
+          sctx.fillText('Sistema', obX + 59, axisY - 8);
+          sctx.fillText('«gato»', obX + 59, axisY + 18);
+
+          sctx.font = '500 12px "JetBrains Mono", monospace';
+          sctx.fillStyle = accent;
+          sctx.fillText('18 cm', obX, planeTop - 10);
+          sctx.restore();
+        }
+
+        // 6. VERY SLOW, SERENE ACOUSTIC WAVEFRONT (3.8-second deliberate round-trip)
+        var targetX = obLerp > 0.5 ? obX : wallX;
+        var travelDist = targetX - (leftX + 8);
+        var cycleSeconds = obLerp > 0.5 ? 2.6 : 4.2; // physically proportional: shorter distance = faster echo!
+        var phase = ((now / 1000) % cycleSeconds) / cycleSeconds; // 0..1
+        var isEcho = phase >= 0.5;
+        var frac = isEcho ? (1 - (phase - 0.5) * 2) : (phase * 2);
+        var waveX = leftX + 8 + travelDist * frac;
+
+        // Subtle measured distance trace line
+        sctx.save();
+        sctx.strokeStyle = isEcho ? accent : ink;
+        sctx.globalAlpha = 0.22;
+        sctx.lineWidth = 1.5;
+        sctx.beginPath();
+        sctx.moveTo(leftX + 8, axisY);
+        sctx.lineTo(waveX, axisY);
+        sctx.stroke();
+        sctx.restore();
+
+        // Single refined wave packet (3 delicate concentric arcs, calm opacity)
+        sctx.save();
+        for (var k = 0; k < 3; k++) {
+          var spacing = 16;
+          var wx = waveX + (isEcho ? 1 : -1) * k * spacing;
+          if (wx < leftX + 6 || wx > targetX) continue;
+
+          sctx.strokeStyle = isEcho ? accent : ink;
+          sctx.globalAlpha = Math.max(0.14, (0.78 - k * 0.24));
+          sctx.lineWidth = k === 0 ? 2.2 : 1.25;
+          var arcR = 44 + k * 10;
+          sctx.beginPath();
+          if (isEcho) {
+            sctx.arc(wx + arcR, axisY, arcR, Math.PI - 0.52, Math.PI + 0.52);
+          } else {
+            sctx.arc(wx - arcR, axisY, arcR, -0.52, 0.52);
+          }
+          sctx.stroke();
+        }
+        sctx.restore();
+
+        // Subtle phase label above wave
+        sctx.save();
+        sctx.font = '400 11.5px "JetBrains Mono", monospace';
+        sctx.fillStyle = isEcho ? accent : muted;
+        sctx.textAlign = 'center';
+        sctx.fillText(isEcho ? '← eco' : 'pulso →', Math.max(leftX + 46, Math.min(targetX - 46, waveX)), axisY - 56);
+        sctx.restore();
+
+        requestAnimationFrame(drawSonar);
+      }
+
+      applyState(state);
+      requestAnimationFrame(drawSonar);
+    })();
+  </script>
+</body>
+</html>

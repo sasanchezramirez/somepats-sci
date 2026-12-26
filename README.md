@@ -27,6 +27,9 @@ somepats-sci/
 └── implications/                     # Temática: gaugelife.me/implicaciones (φ₁ · proyectos personales)
     ├── index.html                    # Hub con presets (Time Calculator, 2.5 Vision, Poop Manager, Cash Flow, Jineteapp)
     ├── scenes/                       # starting-soon, live-overlay, intermission, ending
+    ├── decks/                        # Presentaciones transparentes en motion graphics + activador remoto
+    │   ├── poop-manager-intro.html   # Diapositivas animadas transparentes (7 beats de la crónica)
+    │   └── poop-manager-remote.html  # Control remoto + teleprompter sincronizado vía studio.py
     ├── assets/youtube-kit.html       # Generador PNG (Avatar, Banner, Miniaturas)
     └── exports/                      # SVGs vectoriales
 ```
@@ -47,15 +50,17 @@ somepats-sci/
 
 ## Uso rápido en OBS Studio
 
-Todas las escenas funcionan directamente como **Browser Source (`1920 × 1080`)** en OBS Studio, ya sea con **Local file** o mediante un servidor local rápido (puerto `8787` para no chocar con el `4321` de Astro):
+Todas las escenas funcionan directamente como **Browser Source (`1920 × 1080` o `2560 × 1440`)** en OBS Studio. Para habilitar también la sincronización en tiempo real de los decks de diapositivas con el activador remoto, inicia el servidor incluido (cero dependencias, puerto `8787` para no chocar con el `4321` de Astro):
 
 ```bash
-python3 -m http.server 8787
+python3 studio.py
 ```
 
-- **Portal de temáticas:** `http://localhost:8787/`
-- **Viendo Operadores (Hub):** `http://localhost:8787/labs/viendo-operadores/`
-- **Gauge Implications (Hub):** `http://localhost:8787/implications/`
+- **Portal de temáticas:** `http://127.0.0.1:8787/`
+- **Viendo Operadores (Hub):** `http://127.0.0.1:8787/labs/viendo-operadores/`
+- **Gauge Implications (Hub):** `http://127.0.0.1:8787/implications/`
+- **Deck Poop Manager (OBS):** `http://127.0.0.1:8787/implications/decks/poop-manager-intro.html`
+- **Activador + Teleprompter:** `http://127.0.0.1:8787/implications/decks/poop-manager-remote.html`
 
 ### Ejemplos de URLs parametrizables en OBS
 
