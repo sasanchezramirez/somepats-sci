@@ -179,8 +179,9 @@ def main():
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
     server = ThreadingHTTPServer((args.host, args.port), StudioHandler)
     print(f"Gauge Life Studio Server running on http://{args.host}:{args.port}/", flush=True)
-    print(f"  Portal:  http://{args.host}:{args.port}/index.html", flush=True)
-    print(f"  Remote:  http://{args.host}:{args.port}/implications/decks/poop-manager-remote.html", flush=True)
+    print(f"  Portal:        http://{args.host}:{args.port}/index.html", flush=True)
+    print(f"  Poop Manager:  http://{args.host}:{args.port}/implications/poop-manager/index.html", flush=True)
+    print(f"  Stream 01 Hub: http://{args.host}:{args.port}/implications/poop-manager/streams/stream-01/remote.html", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

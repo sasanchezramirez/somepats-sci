@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="dark" data-palette="graphite">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Poop Manager · Hub de Proyecto &amp; Streams</title>
+  <link rel="stylesheet" href="../../shared/gauge-tokens.css">
+  <style>
+    body {
+      background: var(--gl-bg);
+      color: var(--gl-ink);
+      min-height: 100vh;
+      padding: 0 28px 88px;
+    }
+
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 0 18px;
+      border-bottom: 1px solid var(--gl-border);
+      margin-bottom: 44px;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--gl-muted);
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border: 1px solid var(--gl-border);
+      border-radius: 2px;
+      background: var(--gl-surface);
+      color: var(--gl-ink);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .btn:hover { border-color: var(--gl-accent); color: var(--gl-accent); }
+
+    .btn-primary {
+      background: var(--gl-accent);
+      color: var(--gl-accent-contrast);
+      border-color: var(--gl-accent);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover { color: var(--gl-accent-contrast); opacity: 0.92; }
+
+    .hero {
+      padding-bottom: 36px;
+      border-bottom: 1px solid var(--gl-border);
+      margin-bottom: 40px;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.1rem, 4vw, 3rem);
+      font-weight: 600;
+      margin: 12px 0 8px;
+    }
+
+    .lead {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      color: var(--gl-muted);
+      max-width: 760px;
+      margin-bottom: 20px;
+    }
+
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .stream-card {
+      background: var(--gl-surface);
+      border: 1px solid var(--gl-border);
+      border-left: 3px solid var(--gl-accent);
+      padding: 26px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .stream-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .stream-name {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 600;
+    }
+
+    .stream-desc {
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--gl-ink-soft);
+      max-width: 780px;
+    }
+
+    .url-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--gl-hairline);
+    }
+
+    .url-row {
+      display: grid;
+      grid-template-columns: 180px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      background: var(--gl-bg);
+      border: 1px solid var(--gl-border);
+      padding: 9px 12px;
+    }
+
+    @media (max-width: 780px) {
+      .url-row { grid-template-columns: 1fr; }
+    }
+
+    .url-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--gl-accent);
+    }
+
+    .url-code {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--gl-ink-soft);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .copy-btn {
+      padding: 5px 10px;
+      font-size: 11.5px;
+    }
+
+    .folder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1px;
+      background: var(--gl-border);
+      border: 1px solid var(--gl-border);
+      margin-top: 12px;
+    }
+
+    .folder-cell {
+      background: var(--gl-bg);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .folder-cell code {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--gl-accent);
+    }
+
+    .folder-cell p {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--gl-muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 10px 16px;
+      border: 1px solid var(--gl-accent);
+      background: var(--gl-surface);
+      color: var(--gl-accent);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="top-nav">
+      <div class="brand">
+        <span class="brand-title">Poop Manager</span>
+        <span class="brand-sub">implications / poop-manager</span>
+      </div>
+      <div class="nav-actions">
+        <a class="btn" href="../../index.html">← Portal</a>
+        <a class="btn" href="../index.html">← Hub Implications</a>
+        <a class="btn" href="../assets/youtube-kit.html">YouTube Studio</a>
+        <a class="btn btn-primary" href="streams/stream-01/remote.html">Abrir Activador Stream 01 →</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="gl-eyebrow">φ₁ · PROYECTO PERSONAL · CHAPLIN POOP MANAGER (SERVERLESS)</div>
+      <h1>Poop Manager</h1>
+      <p class="lead">Assets del proyecto, escenas parametrizadas y diapositivas por cada stream.</p>
+      <div class="tags-row">
+        <span class="gl-stack-tag">ESP32 (C++)</span>
+        <span class="gl-stack-tag">HC-SR04</span>
+        <span class="gl-stack-tag">AWS SAM · Lambda</span>
+        <span class="gl-stack-tag">DynamoDB</span>
+        <span class="gl-stack-tag">Telegram Bot</span>
+        <span class="gl-stack-tag">Amazon Bedrock</span>
+      </div>
+    </section>
+
+    <h2 class="section-title">Streams</h2>
+
+    <article class="stream-card">
+      <div class="stream-head">
+        <div>
+          <div class="gl-eyebrow" style="font-size:11.5px;margin-bottom:4px;">STREAM 01 · ACTIVO</div>
+          <div class="stream-name">Introducción, arquitectura Serverless y Fase 1 de mejoras</div>
+        </div>
+        <div class="nav-actions">
+          <a class="btn btn-primary" href="streams/stream-01/remote.html">Activador &amp; Teleprompter →</a>
+          <a class="btn" href="streams/stream-01/deck.html?preview=1&show=1&slide=1" target="_blank">Previsualizar Deck ↗</a>
+        </div>
+      </div>
+
+      <p class="stream-desc">
+        Diapositiva transparente en <em>motion graphics</em> (jerarquía <code>1</code>, <code>1.1</code>, <code>1.2</code>, <code>1.3</code> con control 100% manual) basada en el repositorio <code>chaplin-poop-manager-serverless</code> y el <em>storytelling</em> de <code>gaugelife.me/escritos/poop-manager/</code>.
+      </p>
+
+      <div class="url-grid" id="s1Urls"></div>
+    </article>
+
+    <h2 class="section-title">Organización del proyecto</h2>
+    <div class="folder-grid">
+      <div class="folder-cell">
+        <code>implications/poop-manager/assets/</code>
+        <p>Assets propios del proyecto (diagramas, miniaturas exportadas, capturas o recursos reutilizables entre streams de Poop Manager).</p>
+      </div>
+      <div class="folder-cell">
+        <code>implications/poop-manager/streams/stream-01/</code>
+        <p>Diapositiva transparente (<code>deck.html</code>), activador remoto (<code>remote.html</code>) y guía de la sesión (<code>session.md</code>).</p>
+      </div>
+      <div class="folder-cell">
+        <code>implications/poop-manager/streams/stream-02/</code>
+        <p>Carpeta lista para crear cuando prepares el siguiente directo (por ejemplo, Fase 2 con EventBridge o Fase 3 con hardware HX711).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">URL copiada para OBS</div>
+
+  <script>
+    (function () {
+      var origin = window.location.protocol.indexOf('http') === 0 ? window.location.origin : 'http://127.0.0.1:8787';
+      var qCommon = new URLSearchParams({
+        project: 'Poop Manager',
+        meta: '2023–2026 · IoT · Serverless',
+        status: 'Serverless · AWS SAM',
+        task: 'Fase 1: precisión del sensor ESP32 y mejoras en AWS Lambda',
+        tags: 'ESP32 (C++),AWS SAM,DynamoDB,Telegram,Bedrock',
+        mode: 'dark'
+      });
+
+      var urls = [
+        {
+          label: 'Deck Intro (OBS)',
+          url: origin + '/implications/poop-manager/streams/stream-01/deck.html'
+        },
+        {
+          label: '01 - Starting Soon',
+          url: origin + '/implications/scenes/starting-soon.html?' + qCommon.toString() + '&ep=STREAM+%2301&mins=5'
+        },
+        {
+          label: '02 - Live Overlay',
+          url: origin + '/implications/scenes/live-overlay.html?' + qCommon.toString() + '&cam=br'
+        },
+        {
+          label: '03 - Pause',
+          url: origin + '/implications/scenes/intermission.html?project=Poop+Manager&task=Fase+1%3A+ESP32+y+AWS+Lambda&mode=dark&mins=3'
+        },
+        {
+          label: '04 - Bye',
+          url: origin + '/implications/scenes/ending.html?project=Poop+Manager&mode=dark'
+        }
+      ];
+
+      var wrap = document.getElementById('s1Urls');
+      urls.forEach(function (u) {
+        var row = document.createElement('div');
+        row.className = 'url-row';
+        row.innerHTML =
+          '<span class="url-label">' + u.label + '</span>' +
+          '<code class="url-code">' + u.url + '</code>' +
+          '<button class="btn copy-btn" type="button">Copiar</button>';
+        row.querySelector('button').addEventListener('click', function () {
+          navigator.clipboard.writeText(u.url).then(function () {
+            var t = document.getElementById('toast');
+            t.classList.add('show');
+            setTimeout(function () { t.classList.remove('show'); }, 1500);
+          });
+        });
+        wrap.appendChild(row);
+      });
+    })();
+  </script>
+</body>
+</html>

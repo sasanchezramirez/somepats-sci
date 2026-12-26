@@ -4,34 +4,40 @@ Repositorio multi-temático de identidad visual, escenas animadas para **OBS Stu
 
 ---
 
-## Estructura por temáticas
+## Estructura por temáticas → proyectos → streams
 
 ```text
 somepats-sci/
-├── index.html                        # Portal maestro de temáticas
-├── shared/                           # Motores gráficos y tokens reutilizables
-│   ├── params.js                     # Parámetros URL + escalado 1920×1080
-│   ├── tokens.css                    # Tokens de labs.gaugelife.me (Oscuro/Claro)
-│   ├── lens.js                       # Lente óptico hiperbólico (Canvas 2D)
-│   ├── gauge-tokens.css              # Tokens de gaugelife.me (Grafito/Papel)
-│   └── gauge-diagram.js              # Diagrama polar de marcos φ₀–φ₃ (Canvas 2D)
+├── index.html                                    # Portal maestro de temáticas
+├── studio.py                                     # Servidor local HTTP + SSE (puerto 8787)
+├── shared/                                       # Motores gráficos y tokens reutilizables
+│   ├── params.js                                 # Parámetros URL + escalado 1920×1080 → 1440p
+│   ├── tokens.css & lens.js                      # Tokens + lente hiperbólico (labs.gaugelife.me)
+│   └── gauge-tokens.css & gauge-diagram.js       # Tokens + diagrama polar φ₀–φ₃ (gaugelife.me)
 │
-├── labs/                             # Temática: labs.gaugelife.me (libros y simuladores)
-│   ├── index.html                    # Índice de volúmenes (listo para futuros libros, ej. aidlc/)
-│   └── viendo-operadores/            # VOL. 01 · Viendo Operadores
-│       ├── index.html                # Hub y configurador OBS
-│       ├── scenes/                   # starting-soon, live-overlay, intermission, ending
-│       ├── assets/youtube-kit.html   # Generador PNG (Avatar, Banner, Miniaturas)
-│       └── exports/                  # SVGs vectoriales
+├── labs/                                         # Temática: labs.gaugelife.me
+│   ├── index.html                                # Índice de volúmenes (listo para aidlc/, etc.)
+│   └── viendo-operadores/                        # Proyecto · VOL. 01 · Viendo Operadores
+│       ├── index.html                            # Hub y configurador OBS
+│       ├── scenes/                               # Escenas OBS base (starting-soon, live-overlay, intermission, ending)
+│       ├── assets/youtube-kit.html               # Generador PNG del libro
+│       ├── exports/                              # SVGs vectoriales
+│       └── streams/                              # Assets específicos por stream
+│           └── stream-01/                        # Recursos y decks del Stream 01
 │
-└── implications/                     # Temática: gaugelife.me/implicaciones (φ₁ · proyectos personales)
-    ├── index.html                    # Hub con presets (Time Calculator, 2.5 Vision, Poop Manager, Cash Flow, Jineteapp)
-    ├── scenes/                       # starting-soon, live-overlay, intermission, ending
-    ├── decks/                        # Presentaciones transparentes en motion graphics + activador remoto
-    │   ├── poop-manager-intro.html   # Diapositivas animadas transparentes (7 beats de la crónica)
-    │   └── poop-manager-remote.html  # Control remoto + teleprompter sincronizado vía studio.py
-    ├── assets/youtube-kit.html       # Generador PNG (Avatar, Banner, Miniaturas)
-    └── exports/                      # SVGs vectoriales
+└── implications/                                 # Temática: gaugelife.me/implicaciones (φ₁)
+    ├── index.html                                # Hub general φ₁ + configurador de escenas base
+    ├── scenes/                                   # Escenas OBS compartidas de φ₁
+    ├── assets/youtube-kit.html                   # Generador PNG del canal φ₁
+    ├── exports/                                  # SVGs vectoriales φ₁
+    └── poop-manager/                             # Proyecto · Poop Manager (Chaplin)
+        ├── index.html                            # Hub dedicado del proyecto + URLs listas para OBS
+        ├── assets/                               # Assets propios del proyecto
+        └── streams/                              # Assets específicos por cada stream
+            └── stream-01/
+                ├── deck.html                     # Diapositivas transparentes (1 · 1.1 · 1.2 · 1.3)
+                ├── remote.html                   # Activador manual + teleprompter (SSE)
+                └── session.md                    # Checklist y URLs del Stream 01
 ```
 
 ---
@@ -50,7 +56,7 @@ somepats-sci/
 
 ## Uso rápido en OBS Studio
 
-Todas las escenas funcionan directamente como **Browser Source (`1920 × 1080` o `2560 × 1440`)** en OBS Studio. Para habilitar también la sincronización en tiempo real de los decks de diapositivas con el activador remoto, inicia el servidor incluido (cero dependencias, puerto `8787` para no chocar con el `4321` de Astro):
+Todas las escenas funcionan directamente como **Browser Source (`2560 × 1440` o `1920 × 1080`)** en OBS Studio. Inicia el servidor incluido (cero dependencias, puerto `8787` para no chocar con el `4321` de Astro):
 
 ```bash
 python3 studio.py
@@ -59,8 +65,9 @@ python3 studio.py
 - **Portal de temáticas:** `http://127.0.0.1:8787/`
 - **Viendo Operadores (Hub):** `http://127.0.0.1:8787/labs/viendo-operadores/`
 - **Gauge Implications (Hub):** `http://127.0.0.1:8787/implications/`
-- **Deck Poop Manager (OBS):** `http://127.0.0.1:8787/implications/decks/poop-manager-intro.html`
-- **Activador + Teleprompter:** `http://127.0.0.1:8787/implications/decks/poop-manager-remote.html`
+- **Poop Manager (Hub proyecto):** `http://127.0.0.1:8787/implications/poop-manager/`
+- **Poop Manager · Stream 01 (Deck OBS):** `http://127.0.0.1:8787/implications/poop-manager/streams/stream-01/deck.html`
+- **Poop Manager · Stream 01 (Activador):** `http://127.0.0.1:8787/implications/poop-manager/streams/stream-01/remote.html`
 
 ### Ejemplos de URLs parametrizables en OBS
 

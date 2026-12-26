@@ -44,13 +44,22 @@ somepats-sci/
 │   └── gauge-tokens.css & gauge-diagram.js  # gaugelife.me design system + φ₀–φ₃ polar diagram
 ├── labs/
 │   ├── index.html                    # Labs catalog (extensible: aidlc/, etc.)
-│   └── viendo-operadores/            # VOL. 01 · Viendo Operadores (scenes/, assets/, exports/)
+│   └── viendo-operadores/            # Project / Book: VOL. 01 · Viendo Operadores
+│       ├── index.html                # Hub + OBS configurator
+│       ├── scenes/                   # starting-soon, live-overlay, intermission, ending
+│       ├── assets/youtube-kit.html   # Exact PNG generator
+│       ├── exports/                  # Vector SVG marks
+│       └── streams/                  # Per-stream dedicated decks & assets (stream-01/, ...)
 └── implications/                     # φ₁ · Gauge Implications (personal projects)
-    ├── index.html                    # Hub + OBS configurator with project presets
-    ├── scenes/                       # starting-soon, live-overlay, intermission, ending
-    ├── decks/                        # Transparent motion-graphics decks + remote activators
-    ├── assets/youtube-kit.html       # Exact PNG generator (1280x720, 2560x1440, 800x800)
-    └── exports/                      # Vector SVG marks
+    ├── index.html                    # Theme hub + shared scene configurator
+    ├── scenes/                       # Shared φ₁ base OBS scenes
+    ├── assets/youtube-kit.html       # Channel-level PNG generator
+    ├── exports/                      # Channel-level vector SVG marks
+    └── <project-slug>/               # Dedicated per-project folder (e.g. poop-manager/)
+        ├── index.html                # Project hub + copyable OBS URLs per stream
+        ├── assets/                   # Project-specific assets (thumbnails, diagrams, etc.)
+        └── streams/
+            └── stream-01/            # Per-stream folder (deck.html, remote.html, session.md)
 ```
 
 ## Non-Negotiable Technical & Design Rules
@@ -88,17 +97,22 @@ somepats-sci/
 
 ## Standard Workflows
 
-### Creating a New Transparent Slide Deck + Activator
+### Creating a New Transparent Slide Deck + Activator (Per Project & Stream)
 1. Inspect both the **storytelling source** (e.g., `gaugelife.me/escritos/...`
    or book chapter) and the **actual implementation repo** before drafting slides.
-2. Design the deck in `<theme>/decks/<slug>-intro.html` (100% transparent root,
-   smoked scrim when `visible: true`, `1920×1080` scaled via `ViendoOps.fitStage`)
-   and its paired activator/teleprompter in `<theme>/decks/<slug>-remote.html`.
-3. Register any new state keys in `studio.py` (`DEFAULT_STATE` / `ALLOWED_KEYS`)
-   keyed by a unique `deck` ID (`?deck=<slug>`).
-4. Add a navigation link from the theme's `index.html`.
+2. Place per-stream assets under the exact hierarchy
+   **`<theme>/<project>/streams/stream-XX/`**:
+   - `deck.html` (100% transparent root, smoked scrim when `visible: true`,
+     `1920×1080` scaled via `ViendoOps.fitStage`)
+   - `remote.html` (paired manual activator & private teleprompter)
+   - `session.md` (exact OBS URLs and stream checklist)
+   Keep project-wide reusable assets in `<theme>/<project>/assets/` and a
+   dedicated project hub at `<theme>/<project>/index.html`.
+3. Use a unique `DECK_ID` per stream (e.g. `poop-manager-s1`, `poop-manager-s2`)
+   and register any new state keys in `studio.py` (`DEFAULT_STATE` / `ALLOWED_KEYS`).
+4. Link the new project/stream from `<theme>/index.html` and `<theme>/<project>/index.html`.
 5. Visually verify at `1280×720` (16:9) in a browser: check `0` console/network
-   errors, zero text clipping, and live SSE sync between remote and deck.
+   errors, zero text clipping, and live SSE sync between `remote.html` and `deck.html`.
 6. Remind Santiago to restart `python3 studio.py` on port `8787` (if `studio.py`
    changed) and click **`Refresh cache of current page`** in OBS.
 

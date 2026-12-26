@@ -1,8 +1,8 @@
 # Presentation Decks & Motion-Graphics Art Direction
 
 Follow these exact principles established with Santiago whenever creating or
-editing interactive stream slide decks (`<theme>/decks/*-intro.html` +
-`*-remote.html`):
+editing interactive stream slide decks (`<theme>/<project>/streams/stream-XX/deck.html`
++ `remote.html`):
 
 ## 1. Content & Storytelling Discipline
 - **Do NOT create filler intro/anecdote/outro slides** unless Santiago
